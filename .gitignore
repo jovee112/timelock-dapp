@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Biến môi trường (chứa private key, KHÔNG commit)
+.env
+frontend/.env
+
+# Hardhat
+artifacts/
+cache/
+coverage/
+coverage.json
+typechain-types/
+
+# Frontend build
+frontend/dist/
+
+# Hệ điều hành / editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
