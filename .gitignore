@@ -1,20 +1,13 @@
-# Dependencies
-node_modules/
-frontend/node_modules/
-
-# Biến môi trường (chứa private key, KHÔNG commit)
-.env
-frontend/.env
-
-# Hardhat
+# File Remix tự sinh khi biên dịch / chạy
 artifacts/
-cache/
-coverage/
-coverage.json
-typechain-types/
+.deps/
+.states/
 
-# Frontend build
-frontend/dist/
+# Biến môi trường, khóa bí mật (KHÔNG commit)
+.env
+
+# Dependencies (nếu có)
+node_modules/
 
 # Hệ điều hành / editor
 .DS_Store

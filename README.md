@@ -1,4 +1,4 @@
-# TimeLock DApp
+# TimeLock Contract
 
 Bài tập lớn môn **CSE465 – Chuỗi khối và Công nghệ sổ cái phân tán**
 
@@ -8,70 +8,76 @@ Bài tập lớn môn **CSE465 – Chuỗi khối và Công nghệ sổ cái ph�
 
 | Thành viên | Phụ trách | Thư mục |
 |---|---|---|
-| TV1 – _(họ tên, MSSV)_ | Smart contract, deploy | `contracts/`, `scripts/` |
-| TV2 – _(họ tên, MSSV)_ | Giao diện web DApp | `frontend/` |
-| TV3 – _(họ tên, MSSV)_ | Kiểm thử, báo cáo | `test/`, `docs/` |
+| TV1 – _(họ tên, MSSV)_ | Viết smart contract | `contracts/` |
+| TV2 – _(họ tên, MSSV)_ | Deploy Sepolia, verify, demo | `docs/` (ảnh, kịch bản demo) |
+| TV3 – _(họ tên, MSSV)_ | Kiểm thử, tổng hợp báo cáo | `tests/`, `docs/` |
 
 ## Công nghệ
 
 - Solidity 0.8.24
-- Hardhat 2 (biên dịch, test, deploy)
-- React + Vite + ethers.js v6 (frontend)
-- Mạng thử nghiệm Ethereum Sepolia, ví MetaMask
+- Remix IDE (https://remix.ethereum.org): viết, biên dịch, test, deploy
+- remixd: kết nối Remix với thư mục trên máy để code nằm trong repo Git
+- Ví MetaMask, mạng thử nghiệm Ethereum Sepolia, Etherscan
 
 ## Cấu trúc thư mục
 
 ```
 timelock-dapp/
 ├── contracts/          # Smart contract (TimeLock.sol)
-├── scripts/            # Script deploy (deploy.js)
-├── test/               # Unit test Hardhat
+├── tests/              # Unit test cho plugin Solidity Unit Testing (TimeLock_test.sol)
 ├── docs/               # Báo cáo, sơ đồ, ảnh chụp kết quả
-├── frontend/           # Web DApp (TV2 tự khởi tạo, xem bên dưới)
-├── hardhat.config.js
-├── package.json
-├── .env.example
+├── PHAN-CONG-NHIEM-VU.md
 └── README.md
 ```
 
-## Cài đặt
+## Kết nối Remix với thư mục dự án (remixd)
 
-Yêu cầu: Node.js 18 trở lên, Git.
-
-```bash
-git clone <URL_REPO>
-cd timelock-dapp
-npm install
-cp .env.example .env    # Windows: copy .env.example .env
-```
-
-Điền giá trị thật vào file `.env` (chỉ cần khi deploy Sepolia).
-
-## Các lệnh
-
-| Lệnh | Mô tả |
-|---|---|
-| `npm run compile` | Biên dịch contract |
-| `npm test` | Chạy unit test |
-| `npm run coverage` | Đo độ phủ test |
-| `npm run node` | Chạy blockchain local tại `http://127.0.0.1:8545` |
-| `npm run deploy:local` | Deploy lên blockchain local (cần chạy `npm run node` ở terminal khác) |
-| `npm run deploy:sepolia` | Deploy lên Sepolia |
-| `npx hardhat verify --network sepolia <ĐỊA_CHỈ_CONTRACT>` | Verify contract trên Etherscan |
-
-## Khởi tạo frontend (TV2)
+Cần cài Node.js trước. Làm một lần trên mỗi máy:
 
 ```bash
-npm create vite@latest frontend -- --template react
-cd frontend
-npm install
-npm install ethers
-npm run dev
+npm install -g @remix-project/remixd
 ```
+
+Mỗi lần làm việc:
+
+1. Mở terminal, chạy (thay đường dẫn bằng thư mục repo trên máy mình):
+   ```bash
+   remixd -s "E:\duong-dan\timelock-dapp" --remix-ide https://remix.ethereum.org
+   ```
+2. Mở https://remix.ethereum.org, ở khung **File Explorer** chọn workspace **localhost** (Connect to Localhost) và xác nhận kết nối.
+3. Sửa file trong Remix là file trên máy được cập nhật ngay, sau đó commit và push bằng Git như bình thường.
+4. Làm xong thì tắt remixd bằng `Ctrl + C`.
+
+> Không dùng được remixd thì làm trong workspace mặc định của Remix, xong việc chép file về thư mục repo rồi commit.
+
+## Quy trình trên Remix
+
+| Bước | Plugin trong Remix | Việc cần làm |
+|---|---|---|
+| Biên dịch | Solidity Compiler | Chọn compiler `0.8.24`, bấm Compile `TimeLock.sol` |
+| Chạy thử | Deploy & Run Transactions | Môi trường **Remix VM**, deploy rồi gọi hàm ở khung Deployed Contracts |
+| Unit test | Solidity Unit Testing | Chọn thư mục `tests/`, bấm Run |
+| Deploy Sepolia | Deploy & Run Transactions | Môi trường **Injected Provider - MetaMask**, ví đang ở mạng Sepolia |
+| Verify | Contract Verification | Chọn mạng Sepolia, nhập địa chỉ contract đã deploy |
+
+**Lưu ý khi thử chức năng mở khóa:**
+
+- `unlockTime` là Unix timestamp (giây). Lấy giá trị hiện tại tại https://www.epochconverter.com rồi cộng thêm 60–120 giây để thử nhanh.
+- Ô **Value** ở Deploy & Run là số ETH gửi kèm khi gọi `createLock`. Nhớ chọn đúng đơn vị (wei / gwei / ether).
+- Đổi tài khoản ở ô **Account** để thử vai trò người tạo khóa và người thụ hưởng.
+
+## Kết quả triển khai
+
+- Địa chỉ contract trên Sepolia: _(cập nhật sau khi deploy)_
+- Link Etherscan: _(cập nhật sau khi verify)_
 
 ## Quy trình Git
 
+- **`main`**: bản ổn định, chỉ cập nhật khi merge từ `dev`.
+- **`dev`**: nhánh làm việc hằng ngày.
+
 ```bash
+git checkout dev
 git pull                 # lấy code mới nhất trước khi làm
 git add .
 git commit -m "mô tả ngắn việc đã làm"
@@ -80,9 +86,9 @@ git push
 ```
 
 - Mỗi người làm trong thư mục mình phụ trách, báo trước khi sửa file của người khác.
-- Không commit file `.env` và thư mục `node_modules/`.
+- Không commit thư mục `artifacts/`, `.deps/`, `.states/` do Remix tự sinh.
 
 ## Lưu ý bảo mật
 
 - Chỉ dùng ví MetaMask riêng cho testnet, không dùng ví có tiền thật.
-- Không chia sẻ private key qua chat hay đưa lên GitHub.
+- Không chia sẻ private key hay cụm từ khôi phục (seed phrase) qua chat hoặc đưa lên GitHub.
