@@ -20,6 +20,15 @@ contract TimeLock {
     }
 
     // ------------------------------------------------------------------
+    // Hằng số
+    // ------------------------------------------------------------------
+
+    /// @notice Thời gian khóa tối đa tính từ lúc tạo hoặc gia hạn (10 năm).
+    /// @dev Chặn trường hợp nhập nhầm timestamp mili-giây (lớn gấp 1000 lần)
+    ///      khiến ETH bị khóa gần như vĩnh viễn.
+    uint256 public constant MAX_LOCK_DURATION = 3650 days;
+
+    // ------------------------------------------------------------------
     // Trạng thái
     // ------------------------------------------------------------------
 
@@ -64,6 +73,7 @@ contract TimeLock {
     /// @notice Tạo một khóa mới, ETH gửi kèm (msg.value) bị khóa đến unlockTime.
     /// @param beneficiary Người được rút ETH khi hết hạn
     /// @param unlockTime Thời điểm mở khóa (Unix timestamp, giây), phải ở tương lai
+    ///        và không quá MAX_LOCK_DURATION kể từ bây giờ
     /// @return id Id của khóa vừa tạo
     function createLock(address beneficiary, uint256 unlockTime)
         external
@@ -73,6 +83,10 @@ contract TimeLock {
         // Checks: kiểm tra đầu vào
         require(msg.value > 0, "TimeLock: amount must be > 0");
         require(unlockTime > block.timestamp, "TimeLock: unlock time must be in the future");
+        require(
+            unlockTime <= block.timestamp + MAX_LOCK_DURATION,
+            "TimeLock: unlock time too far"
+        );
         require(beneficiary != address(0), "TimeLock: beneficiary is zero address");
 
         // Effects: ghi trạng thái
@@ -118,14 +132,22 @@ contract TimeLock {
     }
 
     /// @notice Owner kéo dài thời điểm mở khóa (chỉ được tăng, không được giảm).
+    ///         Chỉ gia hạn được khi khóa CHƯA hết hạn, để owner không thể giữ
+    ///         tiền của beneficiary mãi bằng cách gia hạn liên tục sau khi hết hạn.
     /// @param id Id của khóa
-    /// @param newUnlockTime Thời điểm mở khóa mới, phải lớn hơn thời điểm hiện tại của khóa
+    /// @param newUnlockTime Thời điểm mở khóa mới, phải muộn hơn unlockTime hiện tại
+    ///        và không quá MAX_LOCK_DURATION kể từ bây giờ
     function extendLock(uint256 id, uint256 newUnlockTime) external lockExists(id) {
         Lock storage lock = _locks[id];
 
         require(msg.sender == lock.owner, "TimeLock: caller is not owner");
         require(!lock.withdrawn, "TimeLock: already withdrawn");
+        require(block.timestamp < lock.unlockTime, "TimeLock: lock already expired");
         require(newUnlockTime > lock.unlockTime, "TimeLock: new unlock time must be later");
+        require(
+            newUnlockTime <= block.timestamp + MAX_LOCK_DURATION,
+            "TimeLock: unlock time too far"
+        );
 
         lock.unlockTime = newUnlockTime;
 

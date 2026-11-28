@@ -48,9 +48,12 @@ event LockExtended(uint256 indexed id, uint256 newUnlockTime);
 
 Quy tắc nghiệp vụ:
 
-- `createLock`: bắt buộc `msg.value > 0`, `unlockTime > block.timestamp`, `beneficiary != address(0)`.
+- `createLock`: bắt buộc `msg.value > 0`, `unlockTime > block.timestamp`, `unlockTime <= block.timestamp + MAX_LOCK_DURATION` (10 năm), `beneficiary != address(0)`.
 - `withdraw`: chỉ `beneficiary` gọi được, chỉ khi `block.timestamp >= unlockTime`, chỉ rút một lần. Đặt `withdrawn = true` **trước** khi chuyển ETH (chống reentrancy).
-- `extendLock`: chỉ `owner` gọi được, `newUnlockTime` phải lớn hơn `unlockTime` hiện tại, khóa chưa được rút.
+- `extendLock`: chỉ `owner` gọi được, khóa chưa được rút, khóa **chưa hết hạn** (`block.timestamp < unlockTime`), `newUnlockTime` phải lớn hơn `unlockTime` hiện tại và không quá `block.timestamp + MAX_LOCK_DURATION`.
+- Id khóa bắt đầu từ 1. `getLocksOf(user)` trả các khóa mà `user` là owner **hoặc** beneficiary. Struct trong code là `TimeLock.Lock`.
+
+> Bổ sung ngày 28/11 (cả nhóm đã thống nhất): giới hạn 10 năm để chặn lỗi nhập nhầm timestamp mili-giây làm ETH bị khóa vĩnh viễn; không cho gia hạn khóa đã hết hạn để owner không giữ tiền của beneficiary mãi.
 
 ## 3. Lịch trình chi tiết theo ngày
 
@@ -117,6 +120,8 @@ Plugin Solidity Unit Testing không tua được thời gian, nên các trườn
 | 10 | Rút sau `unlockTime` bởi beneficiary | Nhận đủ ETH, phát event `Withdrawn` | Thủ công trên Remix VM (TV2) |
 | 11 | Rút lần thứ hai | Revert | Thủ công trên Remix VM (TV2) |
 | 12 | `timeLeft` trước và sau khi hết hạn | Giảm dần, bằng 0 khi hết hạn | Thủ công trên Remix VM (TV2) |
+| 13 | Tạo khóa hoặc gia hạn với `unlockTime` quá 10 năm (vd nhập timestamp mili-giây) | Revert `unlock time too far` | Unit test (TV3) |
+| 14 | Owner gia hạn khóa đã hết hạn nhưng chưa rút | Revert `lock already expired` | Thủ công trên Remix VM (TV2) |
 
 ## 5. Phân bổ báo cáo (≤ 40 trang)
 
