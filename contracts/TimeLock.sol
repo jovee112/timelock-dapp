@@ -4,8 +4,8 @@ pragma solidity ^0.8.24;
 /// @title TimeLock - khóa ETH đến một thời điểm định trước
 /// @notice Người tạo khóa (owner) gửi ETH vào contract kèm thời điểm mở khóa.
 ///         Chỉ người thụ hưởng (beneficiary) rút được, và chỉ sau thời điểm đó.
-/// @dev Bản Ngày 1: struct, createLock, withdraw, event.
-///      Ngày 2 bổ sung getLock, getLocksOf, timeLeft, extendLock.
+///         Owner có thể gia hạn (kéo dài) thời điểm mở khóa khi chưa rút.
+///         Mỗi địa chỉ tạo được nhiều khóa, mỗi khóa có một id riêng.
 contract TimeLock {
     // ------------------------------------------------------------------
     // Kiểu dữ liệu
@@ -30,8 +30,7 @@ contract TimeLock {
     /// @dev id => thông tin khóa
     mapping(uint256 => Lock) private _locks;
 
-    /// @dev địa chỉ => danh sách id khóa liên quan (là owner hoặc beneficiary).
-    ///      Dùng cho getLocksOf ở Ngày 2.
+    /// @dev địa chỉ => danh sách id khóa liên quan (là owner hoặc beneficiary)
     mapping(address => uint256[]) private _locksOf;
 
     // ------------------------------------------------------------------
@@ -47,6 +46,16 @@ contract TimeLock {
     );
     event Withdrawn(uint256 indexed id, address to, uint256 amount);
     event LockExtended(uint256 indexed id, uint256 newUnlockTime);
+
+    // ------------------------------------------------------------------
+    // Modifier
+    // ------------------------------------------------------------------
+
+    /// @dev Khóa tồn tại khi đã có owner (khóa chưa tạo có owner = address(0))
+    modifier lockExists(uint256 id) {
+        require(_locks[id].owner != address(0), "TimeLock: lock does not exist");
+        _;
+    }
 
     // ------------------------------------------------------------------
     // Hàm ghi
@@ -88,11 +97,10 @@ contract TimeLock {
 
     /// @notice Beneficiary rút toàn bộ ETH của khóa sau khi hết hạn.
     /// @param id Id của khóa
-    function withdraw(uint256 id) external {
+    function withdraw(uint256 id) external lockExists(id) {
         Lock storage lock = _locks[id];
 
         // Checks
-        require(lock.owner != address(0), "TimeLock: lock does not exist");
         require(msg.sender == lock.beneficiary, "TimeLock: caller is not beneficiary");
         require(block.timestamp >= lock.unlockTime, "TimeLock: still locked");
         require(!lock.withdrawn, "TimeLock: already withdrawn");
@@ -107,5 +115,46 @@ contract TimeLock {
         require(success, "TimeLock: transfer failed");
 
         emit Withdrawn(id, msg.sender, amount);
+    }
+
+    /// @notice Owner kéo dài thời điểm mở khóa (chỉ được tăng, không được giảm).
+    /// @param id Id của khóa
+    /// @param newUnlockTime Thời điểm mở khóa mới, phải lớn hơn thời điểm hiện tại của khóa
+    function extendLock(uint256 id, uint256 newUnlockTime) external lockExists(id) {
+        Lock storage lock = _locks[id];
+
+        require(msg.sender == lock.owner, "TimeLock: caller is not owner");
+        require(!lock.withdrawn, "TimeLock: already withdrawn");
+        require(newUnlockTime > lock.unlockTime, "TimeLock: new unlock time must be later");
+
+        lock.unlockTime = newUnlockTime;
+
+        emit LockExtended(id, newUnlockTime);
+    }
+
+    // ------------------------------------------------------------------
+    // Hàm đọc (view, gọi không tốn gas)
+    // ------------------------------------------------------------------
+
+    /// @notice Lấy toàn bộ thông tin của một khóa.
+    /// @param id Id của khóa
+    function getLock(uint256 id) external view lockExists(id) returns (Lock memory) {
+        return _locks[id];
+    }
+
+    /// @notice Danh sách id các khóa mà user là owner hoặc beneficiary.
+    /// @param user Địa chỉ cần tra cứu
+    function getLocksOf(address user) external view returns (uint256[] memory) {
+        return _locksOf[user];
+    }
+
+    /// @notice Số giây còn lại đến khi mở khóa, bằng 0 nếu đã hết hạn.
+    /// @param id Id của khóa
+    function timeLeft(uint256 id) external view lockExists(id) returns (uint256) {
+        uint256 unlockTime = _locks[id].unlockTime;
+        if (block.timestamp >= unlockTime) {
+            return 0;
+        }
+        return unlockTime - block.timestamp;
     }
 }
