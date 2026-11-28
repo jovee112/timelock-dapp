@@ -158,8 +158,8 @@ git push
 
 Đánh dấu `[x]` khi hoàn thành.
 
-- [ ] Ngày 1: Interface chốt, ai cũng kết nối được Remix với repo, contract compile, 2 ví có Sepolia ETH, dàn ý + Chương 1
-- [ ] Ngày 2: Contract đủ chức năng, unit test chạy, có kết quả thử thủ công trên Remix VM
+- [x] Ngày 1: Interface chốt, ai cũng kết nối được Remix với repo, contract compile, 2 ví có Sepolia ETH, dàn ý + Chương 1
+- [x] Ngày 2: Contract đủ chức năng, unit test chạy, có kết quả thử thủ công trên Remix VM
 - [ ] Ngày 3: Contract qua toàn bộ test, đã deploy + verify trên Sepolia, Chương 2 lý thuyết
 - [ ] Ngày 4: Demo xong trên Sepolia, có ảnh kết quả, bản nháp Chương 2 công cụ + Chương 3
 - [ ] Ngày 5: Video demo, báo cáo in xong, merge vào `main`
