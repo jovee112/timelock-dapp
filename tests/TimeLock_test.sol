@@ -9,9 +9,12 @@ import "./helpers/TimeLockActor.sol";
 /// @title Unit tests for TimeLock
 /// @notice Chạy bằng Remix Solidity Unit Testing plugin.
 /// @dev Các test cần blockchain đi qua thời điểm unlock (rút sau hạn,
-///      rút lần hai, xác nhận quyền beneficiary sau hạn, gia hạn sau hạn)
-///      được ghi trong checklist thử thủ công. Plugin chỉ tùy chỉnh sender/value,
-///      không cung cấp cấu hình timestamp cho test.
+///      rút lần hai, gia hạn sau hạn, timeLeft về 0) được thử thủ công
+///      trên Remix VM. Plugin chỉ tùy chỉnh sender/value, không tua được thời gian.
+///
+///      Các test revert kiểm tra ĐÚNG thông báo lỗi của require (qua _expectRevert),
+///      không chỉ kiểm tra success == false. Nếu chỉ kiểm tra "có revert" thì test
+///      có thể pass nhầm khi giao dịch revert vì một lý do khác.
 contract TimeLockTest {
     TimeLock private timeLock;
     TimeLockActor private actor;
@@ -22,6 +25,36 @@ contract TimeLockTest {
         actor = new TimeLockActor();
     }
 
+    // ------------------------------------------------------------------
+    // Helper
+    // ------------------------------------------------------------------
+
+    /// @dev Gọi timeLock với callData (kèm value wei), yêu cầu giao dịch revert
+    ///      và thông báo lỗi trùng với expectedReason.
+    function _expectRevert(bytes memory callData, uint256 value, string memory expectedReason) internal {
+        (bool success, bytes memory returnData) = address(timeLock).call{value: value}(callData);
+        Assert.equal(success, false, string.concat("should revert: ", expectedReason));
+        Assert.equal(_revertReason(returnData), expectedReason, "wrong revert reason");
+    }
+
+    /// @dev Dữ liệu revert của require("...") có dạng: selector Error(string) (4 byte)
+    ///      + chuỗi đã ABI-encode. Bỏ 4 byte đầu rồi decode ra chuỗi thông báo.
+    function _revertReason(bytes memory returnData) internal pure returns (string memory) {
+        if (returnData.length < 68) {
+            return ""; // revert không kèm thông báo
+        }
+        bytes memory encoded = new bytes(returnData.length - 4);
+        for (uint256 i = 0; i < encoded.length; i++) {
+            encoded[i] = returnData[i + 4];
+        }
+        return abi.decode(encoded, (string));
+    }
+
+    // ------------------------------------------------------------------
+    // createLock
+    // ------------------------------------------------------------------
+
+    /// TC #1: tạo khóa hợp lệ lưu đúng dữ liệu.
     /// #value: 1000000000000000000
     function testCreateLockStoresData() public payable {
         address beneficiary = TestsAccounts.getAccount(1);
@@ -39,81 +72,77 @@ contract TimeLockTest {
         Assert.equal(address(timeLock).balance, msg.value, "contract should hold the ETH");
     }
 
+    /// TC #2: msg.value = 0 phải revert.
     function testCreateLockRejectsZeroValue() public {
-        (bool success, ) = address(timeLock).call(
-            abi.encodeWithSignature(
-                "createLock(address,uint256)",
-                TestsAccounts.getAccount(1),
-                block.timestamp + 1 days
-            )
+        _expectRevert(
+            abi.encodeWithSignature("createLock(address,uint256)", TestsAccounts.getAccount(1), block.timestamp + 1 days),
+            0,
+            "TimeLock: amount must be > 0"
         );
-
-        Assert.equal(success, false, "zero-value lock should revert");
     }
 
+    /// TC #3: unlockTime không ở tương lai (bằng thời điểm hiện tại) phải revert.
     /// #value: 1000000000000000000
     function testCreateLockRejectsPastUnlockTime() public payable {
-        uint256 pastTime = block.timestamp == 0 ? 0 : block.timestamp - 1;
-        (bool success, ) = address(timeLock).call{value: msg.value}(
-            abi.encodeWithSignature(
-                "createLock(address,uint256)",
-                TestsAccounts.getAccount(1),
-                pastTime
-            )
+        _expectRevert(
+            abi.encodeWithSignature("createLock(address,uint256)", TestsAccounts.getAccount(1), block.timestamp),
+            msg.value,
+            "TimeLock: unlock time must be in the future"
         );
-
-        Assert.equal(success, false, "past unlockTime should revert");
     }
 
+    /// TC #4: beneficiary là địa chỉ 0 phải revert.
     /// #value: 1000000000000000000
     function testCreateLockRejectsZeroBeneficiary() public payable {
-        (bool success, ) = address(timeLock).call{value: msg.value}(
-            abi.encodeWithSignature(
-                "createLock(address,uint256)",
-                address(0),
-                block.timestamp + 1 days
-            )
+        _expectRevert(
+            abi.encodeWithSignature("createLock(address,uint256)", address(0), block.timestamp + 1 days),
+            msg.value,
+            "TimeLock: beneficiary is zero address"
         );
-
-        Assert.equal(success, false, "zero beneficiary should revert");
     }
 
+    /// TC #13: unlockTime quá 10 năm phải revert (vd nhập nhầm mili-giây).
     /// #value: 1000000000000000000
     function testCreateLockRejectsUnlockTimeBeyondMaximum() public payable {
         uint256 tooFar = block.timestamp + timeLock.MAX_LOCK_DURATION() + 1;
-        (bool success, ) = address(timeLock).call{value: msg.value}(
-            abi.encodeWithSignature(
-                "createLock(address,uint256)",
-                TestsAccounts.getAccount(1),
-                tooFar
-            )
+        _expectRevert(
+            abi.encodeWithSignature("createLock(address,uint256)", TestsAccounts.getAccount(1), tooFar),
+            msg.value,
+            "TimeLock: unlock time too far"
         );
-
-        Assert.equal(success, false, "unlock time beyond maximum should revert");
     }
 
+    // ------------------------------------------------------------------
+    // withdraw
+    // ------------------------------------------------------------------
+
+    /// TC #5: beneficiary rút trước unlockTime phải revert "still locked".
+    /// @dev Beneficiary là chính contract test, nên lỗi đúng phải là do thời gian.
     /// #value: 1000000000000000000
     function testWithdrawBeforeUnlockTimeReverts() public payable {
-        uint256 id = timeLock.createLock{value: msg.value}(
-            address(this),
-            block.timestamp + 1 days
-        );
-        (bool success, ) = address(timeLock).call(
-            abi.encodeWithSignature("withdraw(uint256)", id)
-        );
-
-        Assert.equal(success, false, "withdraw before unlockTime should revert");
+        uint256 id = timeLock.createLock{value: msg.value}(address(this), block.timestamp + 1 days);
+        _expectRevert(abi.encodeWithSignature("withdraw(uint256)", id), 0, "TimeLock: still locked");
     }
 
+    /// TC #6: người không phải beneficiary gọi withdraw phải revert.
+    /// @dev Contract kiểm tra quyền beneficiary TRƯỚC điều kiện thời gian,
+    ///      nên test được ngay khi khóa còn hạn.
     /// #value: 1000000000000000000
+    function testWithdrawByNonBeneficiaryReverts() public payable {
+        uint256 id = timeLock.createLock{value: msg.value}(TestsAccounts.getAccount(1), block.timestamp + 1 days);
+        _expectRevert(abi.encodeWithSignature("withdraw(uint256)", id), 0, "TimeLock: caller is not beneficiary");
+    }
+
+    // ------------------------------------------------------------------
+    // extendLock
+    // ------------------------------------------------------------------
+
+    /// TC #7: owner gia hạn với thời gian lớn hơn.
     /// #value: 1000000000000000000
     function testOwnerCanExtendLock() public payable {
         uint256 oldUnlockTime = block.timestamp + 1 days;
         uint256 newUnlockTime = oldUnlockTime + 1 days;
-        uint256 id = timeLock.createLock{value: msg.value}(
-            TestsAccounts.getAccount(1),
-            oldUnlockTime
-        );
+        uint256 id = timeLock.createLock{value: msg.value}(TestsAccounts.getAccount(1), oldUnlockTime);
 
         timeLock.extendLock(id, newUnlockTime);
         TimeLock.Lock memory lockData = timeLock.getLock(id);
@@ -121,56 +150,65 @@ contract TimeLockTest {
         Assert.equal(lockData.unlockTime, newUnlockTime, "unlockTime should be extended");
     }
 
+    /// TC #8a: owner gia hạn với thời gian nhỏ hơn hoặc bằng hạn cũ phải revert.
+    /// @dev Khóa do chính contract test tạo, nên người gọi LÀ owner:
+    ///      lỗi đúng phải là do thời gian mới không muộn hơn.
+    /// #value: 1000000000000000000
+    function testOwnerShorterOrEqualExtensionReverts() public payable {
+        uint256 oldUnlockTime = block.timestamp + 1 days;
+        uint256 id = timeLock.createLock{value: msg.value}(TestsAccounts.getAccount(1), oldUnlockTime);
+
+        _expectRevert(
+            abi.encodeWithSignature("extendLock(uint256,uint256)", id, oldUnlockTime - 1),
+            0,
+            "TimeLock: new unlock time must be later"
+        );
+        _expectRevert(
+            abi.encodeWithSignature("extendLock(uint256,uint256)", id, oldUnlockTime),
+            0,
+            "TimeLock: new unlock time must be later"
+        );
+    }
+
+    /// TC #8b: người không phải owner gia hạn phải revert.
+    /// @dev Khóa do actor tạo (actor là owner), contract test gọi extendLock.
+    /// #value: 1000000000000000000
+    function testNonOwnerExtensionReverts() public payable {
+        uint256 oldUnlockTime = block.timestamp + 1 days;
+        uint256 id = actor.createLock{value: msg.value}(timeLock, TestsAccounts.getAccount(1), oldUnlockTime);
+
+        _expectRevert(
+            abi.encodeWithSignature("extendLock(uint256,uint256)", id, oldUnlockTime + 1 days),
+            0,
+            "TimeLock: caller is not owner"
+        );
+    }
+
+    /// TC #13: gia hạn quá 10 năm phải revert.
     /// #value: 1000000000000000000
     function testExtensionBeyondMaximumReverts() public payable {
-        uint256 oldUnlockTime = block.timestamp + 1 days;
-        uint256 id = timeLock.createLock{value: msg.value}(
-            TestsAccounts.getAccount(1),
-            oldUnlockTime
-        );
+        uint256 id = timeLock.createLock{value: msg.value}(TestsAccounts.getAccount(1), block.timestamp + 1 days);
         uint256 tooFar = block.timestamp + timeLock.MAX_LOCK_DURATION() + 1;
-        (bool success, ) = address(timeLock).call(
-            abi.encodeWithSignature("extendLock(uint256,uint256)", id, tooFar)
-        );
 
-        Assert.equal(success, false, "extension beyond maximum should revert");
+        _expectRevert(
+            abi.encodeWithSignature("extendLock(uint256,uint256)", id, tooFar),
+            0,
+            "TimeLock: unlock time too far"
+        );
     }
 
-    /// #value: 1000000000000000000
-    function testInvalidOrUnauthorizedExtensionReverts() public payable {
-        uint256 oldUnlockTime = block.timestamp + 1 days;
-        uint256 id = actor.createLock{value: msg.value}(
-            timeLock,
-            TestsAccounts.getAccount(1),
-            oldUnlockTime
-        );
+    // ------------------------------------------------------------------
+    // getLocksOf
+    // ------------------------------------------------------------------
 
-        // Rút ngắn hạn phải thất bại.
-        (bool shorterSuccess, ) = address(timeLock).call(
-            abi.encodeWithSignature("extendLock(uint256,uint256)", id, oldUnlockTime - 1)
-        );
-        // Hạn mới hợp lệ nhưng người gọi không phải owner (actor).
-        (bool unauthorizedSuccess, ) = address(timeLock).call(
-            abi.encodeWithSignature("extendLock(uint256,uint256)", id, oldUnlockTime + 1 days)
-        );
-
-        Assert.equal(shorterSuccess, false, "shorter extension should revert");
-        Assert.equal(unauthorizedSuccess, false, "non-owner extension should revert");
-    }
-
+    /// TC #9: getLocksOf trả đúng danh sách id cho cả owner và beneficiary.
     /// #value: 2000000000000000000
     function testGetLocksOfReturnsOwnerAndBeneficiaryLocks() public payable {
         uint256 amountPerLock = msg.value / 2;
         address beneficiary = TestsAccounts.getAccount(1);
 
-        uint256 firstId = timeLock.createLock{value: amountPerLock}(
-            beneficiary,
-            block.timestamp + 1 days
-        );
-        uint256 secondId = timeLock.createLock{value: amountPerLock}(
-            beneficiary,
-            block.timestamp + 2 days
-        );
+        uint256 firstId = timeLock.createLock{value: amountPerLock}(beneficiary, block.timestamp + 1 days);
+        uint256 secondId = timeLock.createLock{value: amountPerLock}(beneficiary, block.timestamp + 2 days);
         uint256[] memory ids = timeLock.getLocksOf(address(this));
         uint256[] memory beneficiaryIds = timeLock.getLocksOf(beneficiary);
 
