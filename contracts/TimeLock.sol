@@ -46,6 +46,12 @@ contract TimeLock {
     // Event
     // ------------------------------------------------------------------
 
+    /// @notice Phát ra khi một khóa mới được tạo.
+    /// @param id Id của khóa
+    /// @param owner Người tạo khóa (người gửi ETH)
+    /// @param beneficiary Người được rút khi hết hạn
+    /// @param amount Số ETH bị khóa (wei)
+    /// @param unlockTime Thời điểm mở khóa (Unix timestamp, giây)
     event LockCreated(
         uint256 indexed id,
         address indexed owner,
@@ -53,7 +59,16 @@ contract TimeLock {
         uint256 amount,
         uint256 unlockTime
     );
+
+    /// @notice Phát ra khi beneficiary rút ETH thành công.
+    /// @param id Id của khóa
+    /// @param to Địa chỉ nhận ETH (beneficiary)
+    /// @param amount Số ETH đã rút (wei)
     event Withdrawn(uint256 indexed id, address to, uint256 amount);
+
+    /// @notice Phát ra khi owner gia hạn khóa.
+    /// @param id Id của khóa
+    /// @param newUnlockTime Thời điểm mở khóa mới (Unix timestamp, giây)
     event LockExtended(uint256 indexed id, uint256 newUnlockTime);
 
     // ------------------------------------------------------------------
@@ -155,23 +170,27 @@ contract TimeLock {
     }
 
     // ------------------------------------------------------------------
-    // Hàm đọc (view, gọi không tốn gas)
+    // Hàm đọc (view): gọi từ bên ngoài (Remix, Etherscan) không tốn gas;
+    // nếu contract khác gọi bên trong một giao dịch thì vẫn tính gas.
     // ------------------------------------------------------------------
 
     /// @notice Lấy toàn bộ thông tin của một khóa.
     /// @param id Id của khóa
+    /// @return Struct Lock gồm owner, beneficiary, amount, unlockTime, withdrawn
     function getLock(uint256 id) external view lockExists(id) returns (Lock memory) {
         return _locks[id];
     }
 
     /// @notice Danh sách id các khóa mà user là owner hoặc beneficiary.
     /// @param user Địa chỉ cần tra cứu
+    /// @return Mảng id theo thứ tự tạo; mảng rỗng nếu user chưa có khóa nào
     function getLocksOf(address user) external view returns (uint256[] memory) {
         return _locksOf[user];
     }
 
     /// @notice Số giây còn lại đến khi mở khóa, bằng 0 nếu đã hết hạn.
     /// @param id Id của khóa
+    /// @return Số giây còn lại (unlockTime - block.timestamp), hoặc 0 nếu đã hết hạn
     function timeLeft(uint256 id) external view lockExists(id) returns (uint256) {
         uint256 unlockTime = _locks[id].unlockTime;
         if (block.timestamp >= unlockTime) {
