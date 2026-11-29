@@ -8,9 +8,9 @@ Bài tập lớn môn **CSE465 – Chuỗi khối và Công nghệ sổ cái ph�
 
 | Thành viên | Phụ trách | Thư mục |
 |---|---|---|
-| TV1 – _(họ tên, MSSV)_ | Viết smart contract | `contracts/` |
-| TV2 – _(họ tên, MSSV)_ | Deploy Sepolia, verify, demo | `docs/` (ảnh, kịch bản demo) |
-| TV3 – _(họ tên, MSSV)_ | Kiểm thử, tổng hợp báo cáo | `tests/`, `docs/` |
+| Phong – _(họ tên đầy đủ, MSSV)_ | Viết smart contract | `contracts/` |
+| Phúc – _(họ tên đầy đủ, MSSV)_ | Deploy Sepolia, verify, demo | `docs/` (ảnh, kịch bản demo) |
+| Ngân – _(họ tên đầy đủ, MSSV)_ | Kiểm thử, tổng hợp báo cáo | `tests/`, `docs/` |
 
 ## Công nghệ
 
@@ -68,8 +68,9 @@ Mỗi lần làm việc:
 
 ## Kết quả triển khai
 
-- Địa chỉ contract trên Sepolia: _(cập nhật sau khi deploy)_
-- Link Etherscan: _(cập nhật sau khi verify)_
+- Địa chỉ contract trên Sepolia: `0xDD8d00369a335487FFbffA418d023Ee2F60ce872`
+- Link Etherscan: https://sepolia.etherscan.io/address/0xDD8d00369a335487FFbffA418d023Ee2F60ce872#code
+- Giao dịch deploy: https://sepolia.etherscan.io/tx/0xbb586f9cb37c1894a9c986fd2b4238383d03d6b633779ad3ab4f9f31734203b0
 
 ## Quy trình Git
 
