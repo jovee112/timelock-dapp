@@ -1,4 +1,4 @@
-# Hướng dẫn tự chạy kiểm thử thủ công trên Remix VM (Ngày 2 – TV2)
+# Hướng dẫn tự chạy kiểm thử thủ công trên Remix VM (Ngày 2 – Phúc)
 
 Tài liệu này hướng dẫn từng bước để bạn **tự tay biên dịch, deploy và kiểm thử thủ công** hợp đồng `contracts/TimeLock.sol` trên **Remix VM** (không cần đăng nhập Remix, không cần MetaMask hay Sepolia ETH).
 

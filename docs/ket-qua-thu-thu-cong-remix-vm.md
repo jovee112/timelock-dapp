@@ -1,6 +1,6 @@
-# Kết quả kiểm thử thủ công trên Remix VM (Ngày 2 – TV2)
+# Kết quả kiểm thử thủ công trên Remix VM (Ngày 2 – Phúc)
 
-Tài liệu ghi nhận kết quả chạy thử thủ công hợp đồng `contracts/TimeLock.sol` trên **Remix VM** theo danh sách test case mục 4 trong `PHAN-CONG-NHIEM-VU.md` (các trường hợp phụ thuộc thời gian không tua được trong plugin Solidity Unit Testing) và checklist kiểm thử thủ công của TV3.
+Tài liệu ghi nhận kết quả chạy thử thủ công hợp đồng `contracts/TimeLock.sol` trên **Remix VM** theo danh sách test case mục 4 trong `PHAN-CONG-NHIEM-VU.md` (các trường hợp phụ thuộc thời gian không tua được trong plugin Solidity Unit Testing) và checklist kiểm thử thủ công của Ngân.
 
 ---
 
@@ -27,7 +27,7 @@ Tài liệu ghi nhận kết quả chạy thử thủ công hợp đồng `contr
 | Chuẩn bị | Deploy `TimeLock` và tạo 2 khóa (`Lock #1`: `1 ETH`, `Lock #2`: `0.5 ETH`) với `unlockTime = now + 60` | `Owner` gọi `createLock(Beneficiary, 1795878921)` | Deploy thành công; tạo `id = 1`, `id = 2`; phát event `LockCreated`; số dư contract = `1.5 ETH`; `getLocksOf(Owner)` trả `[1, 2]` | Deploy thành công (Block 1). `Lock #1` (`id = 1`, `1000000000000000000 wei`), `Lock #2` (`id = 2`, `500000000000000000 wei`) phát đúng event `LockCreated`. Số dư contract = `1.5 ETH`, `getLocksOf(Owner)` trả `[1, 2]` | **PASS** |
 | **#12** | `timeLeft(1)` trước và sau khi hết hạn | Gọi `timeLeft(1)` tại nhiều thời điểm trước và sau `1795878921` | Giảm dần theo thời gian, bằng `0` khi hết hạn | Trước hạn: `55` (tại `t = 1795878867`) → `29` (tại `t = 1795878894`) → `8` (tại `t = 1795878913`). Sau hạn (`t >= 1795878936`): trả về `0` | **PASS** |
 | **#14** | Owner gia hạn khóa đã hết hạn nhưng chưa rút | `Owner` gọi `extendLock(2, 1795879221)` sau `unlockTime` (`t = 1795878936`) | Revert với thông báo `TimeLock: lock already expired` | Giao dịch revert (Block 5): `Reason provided by the contract: "TimeLock: lock already expired".` | **PASS** |
-| **#6 (sau hạn)** | Rút sau `unlockTime` bởi người không phải `beneficiary` *(bổ sung theo checklist TV3)* | `Owner` (không phải `Beneficiary`) gọi `withdraw(1)` sau `unlockTime` | Revert với thông báo `TimeLock: caller is not beneficiary` | Giao dịch revert (Block 6): `Reason provided by the contract: "TimeLock: caller is not beneficiary".` | **PASS** |
+| **#6 (sau hạn)** | Rút sau `unlockTime` bởi người không phải `beneficiary` *(bổ sung theo checklist Ngân)* | `Owner` (không phải `Beneficiary`) gọi `withdraw(1)` sau `unlockTime` | Revert với thông báo `TimeLock: caller is not beneficiary` | Giao dịch revert (Block 6): `Reason provided by the contract: "TimeLock: caller is not beneficiary".` | **PASS** |
 | **#10** | Rút sau `unlockTime` bởi `beneficiary` | `Beneficiary` gọi `withdraw(1)` sau `unlockTime` | Nhận đủ `1 ETH`, phát event `Withdrawn`, `withdrawn = true`, số dư contract giảm `1 ETH` | Thành công (Block 7). `Beneficiary`: `100.000 ETH` → `100.999 ETH` (+1 ETH trừ gas). Contract: `1.5 ETH` → `0.5 ETH`. Event `Withdrawn(1, 0xAb84...35cb2, 1000000000000000000)`. `getLock(1).withdrawn == true` | **PASS** |
 | **#11** | Rút lần thứ hai | `Beneficiary` gọi lại `withdraw(1)` sau khi đã rút | Revert với thông báo `TimeLock: already withdrawn` | Giao dịch revert (Block 8): `Reason provided by the contract: "TimeLock: already withdrawn".` | **PASS** |
 
@@ -109,10 +109,10 @@ Tài liệu ghi nhận kết quả chạy thử thủ công hợp đồng `contr
 
 ---
 
-## 4. Ghi chú cho bước tổng hợp cuối Ngày 2 (TV1 + TV3)
+## 4. Ghi chú cho bước tổng hợp cuối Ngày 2 (Phong + Ngân)
 
 1. **`contracts/TimeLock.sol`:** Hoạt động đúng với toàn bộ đặc tả ở mục 2 và mục 4; chưa phát hiện lỗi logic nào qua kiểm thử thủ công trên Remix VM.
 2. **Lưu ý thao tác trên Remix IDE 2.6.17 (phục vụ demo Ngày 4):**
    - Ô nhập `VALUE` trong Remix 2.6.17 là `<input type="number">` không chấp nhận số thập phân tốt khi chọn đơn vị `Ether` (vd nhập `0.5 Ether` có thể bị xóa về rỗng = `0 wei`). Khi khóa số lẻ ETH (như `0.5 ETH` hoặc `0.01 ETH`), nên chuyển đơn vị sang **Gwei** hoặc **Wei** (vd `500000000000000000 wei` hoặc `10000000 gwei`).
    - Trên `Remix VM (Osaka)`, hàm `view` như `timeLeft(id)` phản ánh thời gian thực ngay cả khi chưa có giao dịch mới ở giữa.
-3. **Lưu ý nhỏ cho `tests/TimeLock_test.sol` (TV3):** Dòng 108–109 hiện đang có hai dòng chú thích `/// #value: 1000000000000000000` lặp lại liên tiếp trước hàm `testOwnerCanExtendLock()`; TV3 kiểm tra và xóa bớt 1 dòng nếu không cần thiết.
+3. **Lưu ý nhỏ cho `tests/TimeLock_test.sol` (Ngân):** Dòng 108–109 hiện đang có hai dòng chú thích `/// #value: 1000000000000000000` lặp lại liên tiếp trước hàm `testOwnerCanExtendLock()`; Ngân kiểm tra và xóa bớt 1 dòng nếu không cần thiết. _(Đã xử lý: dòng lặp đã được xóa ở commit `a7b5129`.)_

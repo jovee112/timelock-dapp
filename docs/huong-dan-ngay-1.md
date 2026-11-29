@@ -1,4 +1,4 @@
-# Hướng dẫn thiết lập môi trường (Ngày 1 – TV2)
+# Hướng dẫn thiết lập môi trường (Ngày 1 – Phúc)
 
 Tài liệu này hướng dẫn cả nhóm kết nối thư mục repo với **Remix IDE** qua `remixd`, đồng thời hướng dẫn thiết lập **MetaMask**, **Sepolia ETH** và **tài khoản Etherscan** phục vụ quá trình phát triển, kiểm thử và demo đề tài **TimeLock Contract**.
 
@@ -113,7 +113,7 @@ Etherscan API Key dùng để tích hợp vào plugin **Contract Verification** 
 
 > **Cảnh báo bảo mật:** Tuyệt đối **không** dán trực tiếp API Key vào mã nguồn dự án và **không** đẩy (commit/push) lên kho lưu trữ GitHub công khai.
 
-## Checklist hoàn thành Ngày 1 (TV2)
+## Checklist hoàn thành Ngày 1 (Phúc)
 
 - [x] Chuyển sang nhánh `dev` và đồng bộ code mới nhất.
 - [x] Cài đặt thành công `remixd` trên máy.
