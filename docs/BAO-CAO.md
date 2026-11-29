@@ -420,7 +420,47 @@ Ba hàm `getLock`, `getLocksOf`, `timeLeft` khai báo `view`, tức chỉ đọc
 
 ## 3.5. Kiểm thử
 
-> _Ngân viết: bảng test case, môi trường, kết quả unit test và thử thủ công, ảnh minh họa._
+### 3.5.1. Mục tiêu và môi trường
+
+Nhóm kiểm tra việc tạo khóa, phân quyền, thời hạn, gia hạn, rút ETH và truy vấn dữ liệu. Unit test được viết trong `tests/TimeLock_test.sol` và chạy bằng plugin Solidity Unit Testing của Remix. Mỗi test tạo một contract mới. Những trường hợp cần chờ đến hạn được kiểm tra riêng trên Remix VM vì unit test không tua thời gian.
+
+Biên bản thử thủ công ghi nhận Remix IDE 2.6.17, Remix VM (Osaka) và Solidity 0.8.24. Chi tiết các bước và giao dịch xem tại [biên bản kiểm thử thủ công](ket-qua-thu-thu-cong-remix-vm.md).
+
+### 3.5.2. Các trường hợp unit test
+
+Remix ghi nhận **12 test đạt, 0 test lỗi** trong **1,36 giây**. Với các trường hợp revert, helper `_expectRevert` còn xác nhận đúng thông báo lỗi.
+
+| Mã TC | Trường hợp | Kết quả | Trạng thái |
+|---|---|---|---|
+| #1 | Tạo khóa hợp lệ | Lưu đúng ID, owner, beneficiary, số tiền, thời hạn và trạng thái | PASS |
+| #2 | Tạo khóa với 0 ETH | Revert `TimeLock: amount must be > 0` | PASS |
+| #3 | Tạo khóa với thời điểm không ở tương lai | Revert `TimeLock: unlock time must be in the future` | PASS |
+| #4 | Tạo khóa với beneficiary là địa chỉ 0 | Revert `TimeLock: beneficiary is zero address` | PASS |
+| #13 | Tạo khóa quá 10 năm | Revert `TimeLock: unlock time too far` | PASS |
+| #5 | Beneficiary rút trước hạn | Revert `TimeLock: still locked` | PASS |
+| #6 | Người khác gọi rút | Revert `TimeLock: caller is not beneficiary` | PASS |
+| #7 | Owner gia hạn khóa hợp lệ | Cập nhật `unlockTime` | PASS |
+| #8a | Gia hạn bằng hạn cũ hoặc sớm hơn | Revert `TimeLock: new unlock time must be later` | PASS |
+| #8b | Người không phải owner gia hạn | Revert `TimeLock: caller is not owner` | PASS |
+| #13 | Gia hạn quá 10 năm | Revert `TimeLock: unlock time too far` | PASS |
+| #9 | Xem danh sách khóa của owner và beneficiary | Trả đúng các ID theo thứ tự tạo | PASS |
+
+### 3.5.3. Kết quả kiểm thử thủ công
+
+Nhóm đã thử sáu tình huống trên Remix VM; cả sáu đều cho kết quả mong đợi. Ảnh minh họa được lưu trong repo.
+
+| Trường hợp | Kết quả ghi nhận | Ảnh minh họa |
+|---|---|---|
+| Deploy contract, tạo hai khóa và kiểm tra dữ liệu/event | PASS | [Deploy](images/ngay-2/01-deploy-remix-vm.png), [tạo khóa và `timeLeft`](images/ngay-2/02-create-lock-va-timeleft-truoc-han.png) |
+| `timeLeft` giảm trước hạn và bằng 0 sau hạn | PASS | [Kiểm tra `timeLeft`](images/ngay-2/02-create-lock-va-timeleft-truoc-han.png) |
+| Owner gia hạn khóa sau khi đã hết hạn | PASS; giao dịch revert đúng `TimeLock: lock already expired` | [TC14](images/ngay-2/03-tc14-gia-han-sau-han-revert.png) |
+| Người không phải beneficiary rút sau hạn | PASS; giao dịch revert đúng `TimeLock: caller is not beneficiary` | [TC6 sau hạn](images/ngay-2/04-tc6-khong-phai-beneficiary-rut-sau-han-revert.png) |
+| Beneficiary rút ETH sau hạn | PASS; ETH được chuyển và khóa được đánh dấu đã rút | [TC10](images/ngay-2/05-tc10-beneficiary-rut-thanh-cong.png) |
+| Rút lần thứ hai | PASS; giao dịch revert đúng `TimeLock: already withdrawn` | [TC11](images/ngay-2/06-tc11-rut-lan-2-revert.png) |
+
+### 3.5.4. Nhận xét
+
+Unit test đạt 12/12; kiểm thử thủ công đạt 6/6 trên Remix VM. Các trường hợp phụ thuộc vào thời gian được thử thủ công, không phải trên Sepolia.
 
 ## 3.6. Triển khai trên Sepolia, demo và phân tích gas
 
