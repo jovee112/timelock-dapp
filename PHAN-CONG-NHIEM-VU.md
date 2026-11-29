@@ -160,15 +160,16 @@ git push
 
 - [x] Ngày 1: Interface chốt, ai cũng kết nối được Remix với repo, contract compile, 2 ví có Sepolia ETH, dàn ý + Chương 1
 - [x] Ngày 2: Contract đủ chức năng, unit test chạy, có kết quả thử thủ công trên Remix VM
-- [ ] Ngày 3: Contract qua toàn bộ test, đã deploy + verify trên Sepolia, Chương 2 lý thuyết
+- [x] Ngày 3: Contract qua toàn bộ test, đã deploy + verify trên Sepolia, Chương 2 lý thuyết
   - [x] Phong: chốt bản cuối contract (NatSpec đầy đủ, commit `4cb5734`, không sửa sau khi deploy)
   - [x] Phong: chạy 12 unit test (remix-tests, Solidity 0.8.24): **12/12 PASS**. Trước đó 4 test lỗi do dòng `#value` đặt sau `@dev` nên plugin gửi value = 0; đã sửa thứ tự trong `tests/TimeLock_test.sol`, contract không đổi
-  - [ ] Ngân: chạy lại trong plugin Solidity Unit Testing trên Remix và chụp ảnh kết quả cho báo cáo
-  - [x] Phúc: deploy Sepolia (`0xDD8d00369a335487FFbffA418d023Ee2F60ce872`), verify (`Exact Match`), cập nhật địa chỉ contract + link Etherscan vào README
-  - [ ] Ngân: bản nháp Chương 2 (phần lý thuyết)
-  - [ ] Cả nhóm: merge `dev` vào `main` sau khi deploy thành công
+  - [x] Ngân: chạy lại trong plugin Solidity Unit Testing trên Remix và chụp ảnh kết quả cho báo cáo (12/12 PASS, ảnh trong `docs/images/ngay-4/`)
+  - [x] Phúc: deploy Sepolia (`0xDD8d00369a335487FFbffA418d023Ee2F60ce872`), verify (`Exact Match`), cập nhật địa chỉ contract + link Etherscan vào README. Đã đối chiếu: bytecode trên Sepolia khớp hoàn toàn với `contracts/TimeLock.sol` ở commit `4cb5734`
+  - [x] Ngân: bản nháp Chương 2 (phần lý thuyết, mục 2.1–2.6). Còn thiếu mục [6]–[9] trong danh mục tài liệu tham khảo
+  - [x] Cả nhóm: merge `dev` vào `main` sau khi deploy thành công (29/11)
 - [ ] Ngày 4: Demo xong trên Sepolia, có ảnh kết quả, bản nháp Chương 2 công cụ + Chương 3
   - [x] Phong: bản nháp Chương 3 phần contract (mục 3.1–3.4 trong `docs/BAO-CAO.md`, làm sớm ngày 29/11)
+  - [x] Ngân: chụp ảnh kết quả unit test, bản nháp Chương 3 phần kiểm thử (mục 3.5, làm sớm ngày 29/11)
 - [ ] Ngày 5: Video demo, báo cáo in xong, merge vào `main`
 
 **Phương án dự phòng:** nếu hết Ngày 3 vẫn chậm tiến độ, bỏ chức năng `extendLock` trước.
