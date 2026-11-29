@@ -68,8 +68,9 @@ Mỗi lần làm việc:
 
 ## Kết quả triển khai
 
-- Địa chỉ contract trên Sepolia: _(cập nhật sau khi deploy)_
-- Link Etherscan: _(cập nhật sau khi verify)_
+- Địa chỉ contract trên Sepolia: `0xDD8d00369a335487FFbffA418d023Ee2F60ce872`
+- Link Etherscan: https://sepolia.etherscan.io/address/0xDD8d00369a335487FFbffA418d023Ee2F60ce872#code
+- Giao dịch deploy: https://sepolia.etherscan.io/tx/0xbb586f9cb37c1894a9c986fd2b4238383d03d6b633779ad3ab4f9f31734203b0
 
 ## Quy trình Git
 

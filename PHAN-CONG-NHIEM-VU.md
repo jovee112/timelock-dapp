@@ -164,7 +164,7 @@ git push
   - [x] Phong: chốt bản cuối contract (NatSpec đầy đủ, commit `4cb5734`, không sửa sau khi deploy)
   - [x] Phong: chạy 12 unit test (remix-tests, Solidity 0.8.24): **12/12 PASS**. Trước đó 4 test lỗi do dòng `#value` đặt sau `@dev` nên plugin gửi value = 0; đã sửa thứ tự trong `tests/TimeLock_test.sol`, contract không đổi
   - [ ] Ngân: chạy lại trong plugin Solidity Unit Testing trên Remix và chụp ảnh kết quả cho báo cáo
-  - [ ] Phúc: deploy Sepolia, verify, cập nhật địa chỉ contract + link Etherscan vào README
+  - [x] Phúc: deploy Sepolia (`0xDD8d00369a335487FFbffA418d023Ee2F60ce872`), verify (`Exact Match`), cập nhật địa chỉ contract + link Etherscan vào README
   - [ ] Ngân: bản nháp Chương 2 (phần lý thuyết)
   - [ ] Cả nhóm: merge `dev` vào `main` sau khi deploy thành công
 - [ ] Ngày 4: Demo xong trên Sepolia, có ảnh kết quả, bản nháp Chương 2 công cụ + Chương 3
