@@ -121,7 +121,7 @@ Những ví dụ này cần các quy tắc riêng phù hợp với từng ứng 
 
 ## 2.7. Công cụ sử dụng
 
-Phần này do TV2 bổ sung: Remix IDE và remixd; MetaMask; Remix VM; mạng thử nghiệm Sepolia; Etherscan và quy trình xác minh contract.
+Phần này do Phúc bổ sung: Remix IDE và remixd; MetaMask; Remix VM; mạng thử nghiệm Sepolia; Etherscan và quy trình xác minh contract.
 
 
 
@@ -444,6 +444,14 @@ Remix ghi nhận **12 test đạt, 0 test lỗi** trong **1,36 giây**. Với c�
 | #8b | Người không phải owner gia hạn | Revert `TimeLock: caller is not owner` | PASS |
 | #13 | Gia hạn quá 10 năm | Revert `TimeLock: unlock time too far` | PASS |
 | #9 | Xem danh sách khóa của owner và beneficiary | Trả đúng các ID theo thứ tự tạo | PASS |
+
+![Kết quả unit test trên Remix, phần 1](images/ngay-4/01-unit-test-ket-qua-phan-1.png)
+
+_Hình 3.6. Kết quả chạy unit test bằng plugin Solidity Unit Testing (phần 1)._
+
+![Kết quả unit test trên Remix, phần 2](images/ngay-4/02-unit-test-ket-qua-phan-2.png)
+
+_Hình 3.7. Kết quả chạy unit test (phần 2): 12 test đạt, 0 test lỗi, thời gian 1,36 giây._
 
 ### 3.5.3. Kết quả kiểm thử thủ công
 
