@@ -78,7 +78,52 @@ Ngoài phần tài liệu tham khảo, báo cáo gồm bốn chương. Chương 
 
 # Chương 2. Cơ sở lý thuyết và công cụ
 
-> _Ngân (lý thuyết) và Phúc (công cụ) đang viết._
+## 2.1. Blockchain và sổ cái phân tán
+
+Sổ cái phân tán là dữ liệu được sao chép và duy trì bởi nhiều nút trong mạng. Các nút áp dụng cùng quy tắc để thống nhất thứ tự giao dịch và trạng thái hiện hành. Blockchain là một dạng sổ cái phân tán: giao dịch được nhóm thành các block, mỗi block liên kết mật mã với block trước. Khi block được mạng chấp nhận, các giao dịch trong đó được xử lý theo thứ tự và làm thay đổi trạng thái của mạng [6], [7].
+
+Liên kết giữa các block giúp phát hiện việc sửa lịch sử; để một lịch sử đã xác nhận bị thay thế, mạng cần chấp nhận chuỗi block thay thế theo quy tắc đồng thuận. Tuy nhiên, tính phân tán không bảo đảm dữ liệu đầu vào luôn đúng và cũng không loại bỏ lỗi trong phần mềm. Vì vậy, ứng dụng blockchain vẫn cần thiết kế và kiểm thử cẩn thận.
+
+## 2.2. Ethereum, tài khoản và giao dịch
+
+Ethereum duy trì trạng thái tài khoản và thực thi chương trình smart contract bên cạnh việc ghi nhận giao dịch ETH. Mạng có hai loại tài khoản: tài khoản do khóa riêng điều khiển (externally owned account, EOA) và tài khoản contract, có mã lệnh cùng vùng lưu trữ. EOA ký giao dịch; giao dịch có thể chuyển ETH, gọi hàm contract hoặc tạo contract mới [6].
+
+Giao dịch được đưa vào block và thực thi theo thứ tự. Kết quả có thể làm thay đổi số dư hoặc dữ liệu lưu trong contract. Ethereum sử dụng proof-of-stake: validator đề xuất và xác thực block theo quy tắc giao thức [6], [7]. Người gửi giao dịch trả phí bằng ETH; mức phí phụ thuộc vào tài nguyên thực thi mà giao dịch sử dụng [6].
+
+## 2.3. Smart contract và EVM
+
+Smart contract là chương trình và dữ liệu được triển khai tại một địa chỉ trên Ethereum. Khi nhận giao dịch gọi hàm, contract thực hiện các quy tắc đã lập trình và có thể cập nhật trạng thái, phát event hoặc chuyển tài sản [1], [2]. Contract không tự chạy khi thời gian trôi qua; cần có giao dịch gọi hàm để kích hoạt xử lý.
+
+Ethereum Virtual Machine (EVM) thực thi bytecode của contract. Các nút xử lý cùng giao dịch theo cùng quy tắc để đạt cùng kết quả trạng thái. Dữ liệu lưu trữ được giữ lại giữa các giao dịch, còn bộ nhớ tạm chỉ tồn tại trong một lần thực thi. Gas đo lượng tài nguyên tính toán và thao tác cần cho giao dịch, qua đó giới hạn và định giá việc thực thi [8].
+
+Trong đồ án, `TimeLock.sol` được biên dịch sang bytecode để EVM thực thi. Tạo, gia hạn và rút khóa đều làm thay đổi trạng thái nên được gửi dưới dạng giao dịch. Hàm `view` có thể được gọi ngoài chuỗi để đọc dữ liệu mà không gửi giao dịch; nếu được gọi trong một giao dịch khác, việc đọc vẫn diễn ra trong lần thực thi đó.
+
+## 2.4. Solidity và thời gian trong contract
+
+Solidity là ngôn ngữ bậc cao dùng để viết contract chạy trên EVM; ngôn ngữ hỗ trợ kiểu dữ liệu, biến trạng thái, hàm, event và các điều kiện như `require` [2]. Trong dự án, struct `Lock` lưu owner, beneficiary, số ETH, thời điểm mở khóa và trạng thái đã rút. Các `mapping` liên kết ID với thông tin khóa và địa chỉ với danh sách ID có liên quan.
+
+ETH được biểu diễn ở đơn vị nhỏ nhất là wei (`1 ether = 10^18 wei`). Timestamp Unix và `block.timestamp` được tính bằng giây [5]. Contract dùng timestamp của block đang thực thi làm mốc so sánh; đây không phải đồng hồ chạy từng mili giây. Vì contract chỉ xử lý khi có giao dịch, beneficiary phải chủ động gửi giao dịch rút sau khi thời điểm mở khóa đã đến [5], [7].
+
+## 2.5. Cơ chế time-lock
+
+Time-lock giữ tài sản hoặc trì hoãn một hành động cho đến mốc thời gian đã định. Contract cần lưu tài sản, người có quyền nhận, thời điểm mở khóa và trạng thái giải ngân. Khi có giao dịch rút, contract kiểm tra thời gian và quyền của người gọi trước khi chuyển tài sản.
+
+Trong đồ án, owner gửi ETH, chỉ định beneficiary và `unlockTime`; mỗi khóa có một ID riêng. Khi tạo khóa, contract yêu cầu số tiền lớn hơn 0, beneficiary khác địa chỉ 0, thời điểm mở khóa ở tương lai và không vượt quá 10 năm kể từ thời điểm tạo. Sau khi đến hạn, chỉ beneficiary được rút và mỗi khóa chỉ rút một lần. Owner có thể gia hạn khi khóa chưa hết hạn; thời hạn mới phải muộn hơn hạn hiện tại và không quá 10 năm tính từ lúc gia hạn. Khi rút thành công, trạng thái được cập nhật trước khi ETH được chuyển. Các điều kiện này được thực thi khi có giao dịch; contract không tự giải ngân khi đồng hồ đạt đến hạn.
+
+## 2.6. Ứng dụng và giới hạn của mô hình
+
+- **Vesting tài sản:** tài sản có thể được giải ngân theo lịch. Khác với ví vesting thường mở dần theo thời gian, contract của đồ án trả toàn bộ ETH của một khóa tại một mốc duy nhất [9].
+- **Tiết kiệm có kỳ hạn:** người gửi có thể khóa ETH đến ngày đáo hạn rồi tự gửi giao dịch rút. Contract không tính lãi, không nhận tiền định kỳ và không bảo đảm giá trị tương lai.
+- **Chuyển giao tài sản trong tương lai:** người tạo khóa có thể chỉ định beneficiary và thời điểm được rút. Cơ chế này không thay thế di chúc hoặc quy trình pháp lý; contract hiện không thể khôi phục tài sản nếu beneficiary mất quyền truy cập vào khóa riêng.
+- **Trì hoãn thao tác quản trị:** time-lock có thể tạo khoảng chờ trước khi một thay đổi được thực hiện. Đây là ví dụ ứng dụng chung; đồ án hiện tại không triển khai quy trình quản trị mà chỉ khóa ETH cho beneficiary.
+
+Những ví dụ này cần các quy tắc riêng phù hợp với từng ứng dụng. Contract của đồ án chỉ xử lý ETH gốc, mở khóa toàn bộ tại một thời điểm và chưa có cơ chế khôi phục quyền truy cập. Kết quả thử nghiệm của đồ án không thay thế cho đánh giá bảo mật độc lập trước khi sử dụng tài sản thật.
+
+## 2.7. Công cụ sử dụng
+
+Phần này do TV2 bổ sung: Remix IDE và remixd; MetaMask; Remix VM; mạng thử nghiệm Sepolia; Etherscan và quy trình xác minh contract.
+
+
 
 # Chương 3. Phân tích, thiết kế, triển khai và kiểm thử
 
