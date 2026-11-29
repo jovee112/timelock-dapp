@@ -396,13 +396,13 @@ function timeLeft(uint256 id) external view lockExists(id) returns (uint256) {
 
 Modifier `lockExists` gom phần kiểm tra id hợp lệ vào một chỗ và được dùng cho `withdraw`, `extendLock`, `getLock` và `timeLeft`. Ký hiệu `_;` đánh dấu vị trí thân hàm được chèn vào sau phần kiểm tra.
 
-Ba hàm `getLock`, `getLocksOf`, `timeLeft` khai báo `view`, tức chỉ đọc trạng thái. Khi gọi trực tiếp từ Remix hay Etherscan, chúng chạy trên node mà không tạo giao dịch nên không tốn gas; nếu một contract khác gọi chúng trong một giao dịch thì vẫn tính gas. Trong `timeLeft`, nhánh `if` trả 0 khi đã đến hạn để phép trừ `unlockTime - block.timestamp` không bị âm. Từ Solidity 0.8, phép trừ âm trên kiểu `uint256` làm giao dịch revert thay vì quay vòng về số rất lớn [6].
+Ba hàm `getLock`, `getLocksOf`, `timeLeft` khai báo `view`, tức chỉ đọc trạng thái. Khi gọi trực tiếp từ Remix hay Etherscan, chúng chạy trên node mà không tạo giao dịch nên không tốn gas; nếu một contract khác gọi chúng trong một giao dịch thì vẫn tính gas. Trong `timeLeft`, nhánh `if` trả 0 khi đã đến hạn để phép trừ `unlockTime - block.timestamp` không bị âm. Từ Solidity 0.8, phép trừ âm trên kiểu `uint256` làm giao dịch revert thay vì quay vòng về số rất lớn [10].
 
 ## 3.4. Các biện pháp an toàn
 
-**Chống reentrancy theo mẫu Checks-Effects-Interactions.** Khi contract chuyển ETH bằng `call`, nếu địa chỉ nhận là một contract thì mã của contract đó được thực thi. Mã này có thể gọi ngược lại `withdraw` trước khi lần gọi đầu kết thúc. Nếu `withdrawn` chỉ được đặt sau khi chuyển ETH, lần gọi lại vẫn vượt qua kiểm tra `!lock.withdrawn` và rút thêm lần nữa. Hàm `withdraw` vì vậy kiểm tra mọi điều kiện trước (Checks), đặt `withdrawn = true` (Effects), rồi mới chuyển ETH (Interactions). Lần gọi lại lúc đó gặp `withdrawn == true` và bị revert. Đây là mẫu được khuyến nghị trong tài liệu bảo mật của Solidity [7].
+**Chống reentrancy theo mẫu Checks-Effects-Interactions.** Khi contract chuyển ETH bằng `call`, nếu địa chỉ nhận là một contract thì mã của contract đó được thực thi. Mã này có thể gọi ngược lại `withdraw` trước khi lần gọi đầu kết thúc. Nếu `withdrawn` chỉ được đặt sau khi chuyển ETH, lần gọi lại vẫn vượt qua kiểm tra `!lock.withdrawn` và rút thêm lần nữa. Hàm `withdraw` vì vậy kiểm tra mọi điều kiện trước (Checks), đặt `withdrawn = true` (Effects), rồi mới chuyển ETH (Interactions). Lần gọi lại lúc đó gặp `withdrawn == true` và bị revert. Đây là mẫu được khuyến nghị trong tài liệu bảo mật của Solidity [11].
 
-**Dùng `call` thay cho `transfer`.** Hàm `transfer` chỉ chuyển kèm 2300 gas cho bên nhận [7]. Nếu beneficiary là một contract (ví dụ ví đa chữ ký) cần nhiều gas hơn để xử lý khi nhận ETH, `transfer` sẽ thất bại và ETH bị kẹt. `call` chuyển toàn bộ gas còn lại, còn rủi ro reentrancy đi kèm đã được xử lý bằng mẫu Checks-Effects-Interactions ở trên. Kết quả của `call` luôn được kiểm tra bằng `require(success, ...)`.
+**Dùng `call` thay cho `transfer`.** Hàm `transfer` chỉ chuyển kèm 2300 gas cho bên nhận [11]. Nếu beneficiary là một contract (ví dụ ví đa chữ ký) cần nhiều gas hơn để xử lý khi nhận ETH, `transfer` sẽ thất bại và ETH bị kẹt. `call` chuyển toàn bộ gas còn lại, còn rủi ro reentrancy đi kèm đã được xử lý bằng mẫu Checks-Effects-Interactions ở trên. Kết quả của `call` luôn được kiểm tra bằng `require(success, ...)`.
 
 **Kiểm soát quyền truy cập.** Contract không có tài khoản quản trị và không có hàm nào cho phép một bên thứ ba di chuyển ETH. Quyền gắn với từng khoản khóa: chỉ beneficiary được rút, chỉ owner được gia hạn. Owner cũng không thể hủy khóa hay lấy lại ETH sau khi đã tạo.
 
@@ -410,7 +410,7 @@ Ba hàm `getLock`, `getLocksOf`, `timeLeft` khai báo `view`, tức chỉ đọc
 
 **Chặn gia hạn sau khi đến hạn.** Khi đã đến hạn, quyền rút thuộc về beneficiary. Nếu không có kiểm tra `block.timestamp < lock.unlockTime`, owner có thể theo dõi và gia hạn ngay khi đến hạn, giữ ETH của beneficiary vô thời hạn.
 
-**An toàn số học.** Từ phiên bản 0.8, Solidity mặc định kiểm tra tràn số và giao dịch sẽ revert nếu kết quả vượt ngưỡng của kiểu dữ liệu [6]. Biểu thức `block.timestamp + MAX_LOCK_DURATION` không thể tràn trong thực tế vì cả hai giá trị đều rất nhỏ so với giới hạn của `uint256`.
+**An toàn số học.** Từ phiên bản 0.8, Solidity mặc định kiểm tra tràn số và giao dịch sẽ revert nếu kết quả vượt ngưỡng của kiểu dữ liệu [10]. Biểu thức `block.timestamp + MAX_LOCK_DURATION` không thể tràn trong thực tế vì cả hai giá trị đều rất nhỏ so với giới hạn của `uint256`.
 
 **Không nhận ETH ngoài `createLock`.** Contract không khai báo `receive` hay `fallback`, nên giao dịch gửi ETH trực tiếp tới địa chỉ contract sẽ bị revert. ETH chỉ vào contract thông qua `createLock` và luôn gắn với một khoản khóa cụ thể.
 
@@ -486,9 +486,17 @@ Unit test đạt 12/12; kiểm thử thủ công đạt 6/6 trên Remix VM. Các
 
 [5] Solidity Team, “Units and Globally Available Variables,” *Solidity Documentation*. [Online]. Available: https://docs.soliditylang.org/en/latest/units-and-global-variables.html. [Accessed: Nov. 28, 2026].
 
-[6] Solidity Team, “Checked or Unchecked Arithmetic,” *Solidity Documentation*. [Online]. Available: https://docs.soliditylang.org/en/latest/control-structures.html#checked-or-unchecked-arithmetic. [Accessed: Nov. 29, 2026].
+[6] Ethereum, “Technical intro to Ethereum.” [Online]. Available: https://ethereum.org/developers/docs/intro-to-ethereum/. [Accessed: Nov. 29, 2026].
 
-[7] Solidity Team, “Security Considerations,” *Solidity Documentation*. [Online]. Available: https://docs.soliditylang.org/en/latest/security-considerations.html. [Accessed: Nov. 29, 2026].
+[7] Ethereum, “Blocks.” [Online]. Available: https://ethereum.org/developers/docs/blocks/. [Accessed: Nov. 29, 2026].
+
+[8] Ethereum, “Ethereum Virtual Machine (EVM).” [Online]. Available: https://ethereum.org/developers/docs/evm/. [Accessed: Nov. 29, 2026].
+
+[9] OpenZeppelin, “VestingWallet,” *OpenZeppelin Contracts Documentation*. [Online]. Available: https://docs.openzeppelin.com/contracts/5.x/api/finance#VestingWallet. [Accessed: Nov. 29, 2026].
+
+[10] Solidity Team, “Checked or Unchecked Arithmetic,” *Solidity Documentation*. [Online]. Available: https://docs.soliditylang.org/en/latest/control-structures.html#checked-or-unchecked-arithmetic. [Accessed: Nov. 29, 2026].
+
+[11] Solidity Team, “Security Considerations,” *Solidity Documentation*. [Online]. Available: https://docs.soliditylang.org/en/latest/security-considerations.html. [Accessed: Nov. 29, 2026].
 
 > Đây là bản nháp Chương 1 và danh mục nguồn đã được trích trong chương. Khi ghép các chương còn lại, rà soát lại số thứ tự trích dẫn và chỉ giữ tài liệu thực sự được viện dẫn trong nội dung.
 
