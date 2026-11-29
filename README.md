@@ -8,9 +8,9 @@ Bài tập lớn môn **CSE465 – Chuỗi khối và Công nghệ sổ cái ph�
 
 | Thành viên | Phụ trách | Thư mục |
 |---|---|---|
-| TV1 – _(họ tên, MSSV)_ | Viết smart contract | `contracts/` |
-| TV2 – _(họ tên, MSSV)_ | Deploy Sepolia, verify, demo | `docs/` (ảnh, kịch bản demo) |
-| TV3 – _(họ tên, MSSV)_ | Kiểm thử, tổng hợp báo cáo | `tests/`, `docs/` |
+| Phong – _(họ tên đầy đủ, MSSV)_ | Viết smart contract | `contracts/` |
+| Phúc – _(họ tên đầy đủ, MSSV)_ | Deploy Sepolia, verify, demo | `docs/` (ảnh, kịch bản demo) |
+| Ngân – _(họ tên đầy đủ, MSSV)_ | Kiểm thử, tổng hợp báo cáo | `tests/`, `docs/` |
 
 ## Công nghệ
 
