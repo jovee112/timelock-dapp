@@ -117,17 +117,17 @@ contract TimeLockTest {
     // ------------------------------------------------------------------
 
     /// TC #5: beneficiary rút trước unlockTime phải revert "still locked".
-    /// @dev Beneficiary là chính contract test, nên lỗi đúng phải là do thời gian.
     /// #value: 1000000000000000000
+    /// @dev Beneficiary là chính contract test, nên lỗi đúng phải là do thời gian.
     function testWithdrawBeforeUnlockTimeReverts() public payable {
         uint256 id = timeLock.createLock{value: msg.value}(address(this), block.timestamp + 1 days);
         _expectRevert(abi.encodeWithSignature("withdraw(uint256)", id), 0, "TimeLock: still locked");
     }
 
     /// TC #6: người không phải beneficiary gọi withdraw phải revert.
+    /// #value: 1000000000000000000
     /// @dev Contract kiểm tra quyền beneficiary TRƯỚC điều kiện thời gian,
     ///      nên test được ngay khi khóa còn hạn.
-    /// #value: 1000000000000000000
     function testWithdrawByNonBeneficiaryReverts() public payable {
         uint256 id = timeLock.createLock{value: msg.value}(TestsAccounts.getAccount(1), block.timestamp + 1 days);
         _expectRevert(abi.encodeWithSignature("withdraw(uint256)", id), 0, "TimeLock: caller is not beneficiary");
@@ -151,9 +151,9 @@ contract TimeLockTest {
     }
 
     /// TC #8a: owner gia hạn với thời gian nhỏ hơn hoặc bằng hạn cũ phải revert.
+    /// #value: 1000000000000000000
     /// @dev Khóa do chính contract test tạo, nên người gọi LÀ owner:
     ///      lỗi đúng phải là do thời gian mới không muộn hơn.
-    /// #value: 1000000000000000000
     function testOwnerShorterOrEqualExtensionReverts() public payable {
         uint256 oldUnlockTime = block.timestamp + 1 days;
         uint256 id = timeLock.createLock{value: msg.value}(TestsAccounts.getAccount(1), oldUnlockTime);
@@ -171,8 +171,10 @@ contract TimeLockTest {
     }
 
     /// TC #8b: người không phải owner gia hạn phải revert.
-    /// @dev Khóa do actor tạo (actor là owner), contract test gọi extendLock.
     /// #value: 1000000000000000000
+    /// @dev Khóa do actor tạo (actor là owner), contract test gọi extendLock.
+    ///      Lưu ý: dòng "#value" phải đứng TRƯỚC tag dev, nếu không nó bị gộp
+    ///      vào nội dung tag dev và plugin gửi value = 0.
     function testNonOwnerExtensionReverts() public payable {
         uint256 oldUnlockTime = block.timestamp + 1 days;
         uint256 id = actor.createLock{value: msg.value}(timeLock, TestsAccounts.getAccount(1), oldUnlockTime);
