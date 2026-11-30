@@ -125,17 +125,17 @@ Nhóm triển khai và kiểm thử hoàn toàn trên chuỗi công cụ chuẩn
 
 ### 2.7.1. Remix IDE và remixd
 
-**Remix IDE** là môi trường phát triển hợp đồng thông minh chạy trên trình duyệt, tích hợp trình soạn thảo Solidity, trình biên dịch (`Solidity Compiler`), công cụ triển khai và gọi hàm (`Deploy & Run Transactions`), plugin kiểm thử đơn vị (`Solidity Unit Testing`) và plugin xác minh mã nguồn (`Contract Verification`) [3], [12]. Trong đồ án, nhóm sử dụng Remix IDE phiên bản `2.6.17` cùng trình biên dịch Solidity `0.8.24+commit.e11b9ed9`.
+**Remix IDE** là môi trường phát triển hợp đồng thông minh chạy trên trình duyệt, tích hợp trình soạn thảo Solidity, trình biên dịch (`Solidity Compiler`), công cụ triển khai và gọi hàm (`Deploy & Run Transactions`), plugin kiểm thử đơn vị (`Solidity Unit Testing`) và plugin xác minh mã nguồn (`Contract Verification`) [3], [10]. Trong đồ án, nhóm sử dụng Remix IDE phiên bản `2.6.17` cùng trình biên dịch Solidity `0.8.24+commit.e11b9ed9`.
 
-Vì Remix IDE chạy trong trình duyệt nên dữ liệu mặc định được lưu ở bộ nhớ cục bộ của trình duyệt. Để đồng bộ mã nguồn với kho Git của nhóm, các thành viên cài đặt **`@remix-project/remixd`** qua Node.js và kết nối thư mục dự án vào workspace `localhost` của Remix [12]. Khi chỉnh sửa hoặc chạy kiểm thử trên Remix, thay đổi được ghi trực tiếp xuống máy để quản lý phiên bản bằng Git trên nhánh `dev`.
+Vì Remix IDE chạy trong trình duyệt nên dữ liệu mặc định được lưu ở bộ nhớ cục bộ của trình duyệt. Để đồng bộ mã nguồn với kho Git của nhóm, các thành viên cài đặt **`@remix-project/remixd`** qua Node.js và kết nối thư mục dự án vào workspace `localhost` của Remix [10]. Khi chỉnh sửa hoặc chạy kiểm thử trên Remix, thay đổi được ghi trực tiếp xuống máy để quản lý phiên bản bằng Git trên nhánh `dev`.
 
 ### 2.7.2. Remix VM
 
-**Remix VM** là máy ảo EVM giả lập chạy cục bộ ngay trong trình duyệt, đi kèm sẵn 15 tài khoản thử nghiệm (mỗi tài khoản có sẵn `100 ETH` ảo) [12]. Giao dịch trên Remix VM được xác nhận tức thì và không tốn ETH thật hay ETH testnet. Nhóm dùng Remix VM (môi trường `Remix VM (Osaka)`) để kiểm tra nhanh logic của `TimeLock.sol` và thực hiện các test case thủ công phụ thuộc thời gian trước khi đưa hợp đồng lên mạng thử nghiệm Sepolia.
+**Remix VM** là máy ảo EVM giả lập chạy cục bộ ngay trong trình duyệt, đi kèm sẵn 15 tài khoản thử nghiệm (mỗi tài khoản có sẵn `100 ETH` ảo) [10]. Giao dịch trên Remix VM được xác nhận tức thì và không tốn ETH thật hay ETH testnet. Nhóm dùng Remix VM (môi trường `Remix VM (Osaka)`) để kiểm tra nhanh logic của `TimeLock.sol` và thực hiện các test case thủ công phụ thuộc thời gian trước khi đưa hợp đồng lên mạng thử nghiệm Sepolia.
 
 ### 2.7.3. MetaMask
 
-**MetaMask** là ví không lưu ký (non-custodial wallet) hoạt động dưới dạng tiện ích mở rộng trình duyệt, cho phép quản lý khóa riêng của các tài khoản EOA, kết nối với ứng dụng web và ký giao dịch trước khi phát lên mạng Ethereum [13]. Trong đồ án, nhóm tạo hai tài khoản testnet tách biệt hoàn toàn với ví có tài sản thật:
+**MetaMask** là ví không lưu ký (non-custodial wallet) hoạt động dưới dạng tiện ích mở rộng trình duyệt, cho phép quản lý khóa riêng của các tài khoản EOA, kết nối với ứng dụng web và ký giao dịch trước khi phát lên mạng Ethereum [11]. Trong đồ án, nhóm tạo hai tài khoản testnet tách biệt hoàn toàn với ví có tài sản thật:
 
 - **Ví 1 (`Owner`):** dùng để triển khai contract, gửi ETH khi gọi `createLock` và thực hiện `extendLock`.
 - **Ví 2 (`Beneficiary`):** dùng để minh họa trường hợp rút sớm bị chặn và gọi `withdraw` sau khi đến hạn.
@@ -144,13 +144,13 @@ Khi chuyển môi trường trên Remix từ Remix VM sang `Injected Provider - 
 
 ### 2.7.4. Mạng thử nghiệm Sepolia
 
-**Sepolia** (`Chain ID: 11155111`) là mạng thử nghiệm proof-of-stake chính thức được Ethereum khuyến nghị cho việc phát triển và thử nghiệm ứng dụng [14]. Sepolia mô phỏng sát cơ chế đồng thuận, thời gian tạo khối (~12 giây/block), cơ chế tính phí EIP-1559 và trạng thái công khai của Ethereum mainnet, nhưng sử dụng **Sepolia ETH** không có giá trị kinh tế, được cấp miễn phí qua các vòi cấp phát (faucet). Triển khai trên Sepolia cho phép kiểm chứng hợp đồng trong điều kiện mạng phân tán thực tế thay vì chỉ dừng ở môi trường giả lập cục bộ.
+**Sepolia** (`Chain ID: 11155111`) là mạng thử nghiệm proof-of-stake chính thức được Ethereum khuyến nghị cho việc phát triển và thử nghiệm ứng dụng [12]. Sepolia mô phỏng sát cơ chế đồng thuận, thời gian tạo khối (~12 giây/block), cơ chế tính phí EIP-1559 và trạng thái công khai của Ethereum mainnet, nhưng sử dụng **Sepolia ETH** không có giá trị kinh tế, được cấp miễn phí qua các vòi cấp phát (faucet). Triển khai trên Sepolia cho phép kiểm chứng hợp đồng trong điều kiện mạng phân tán thực tế thay vì chỉ dừng ở môi trường giả lập cục bộ.
 
 ### 2.7.5. Etherscan và quy trình xác minh mã nguồn
 
-**Sepolia Etherscan** (`https://sepolia.etherscan.io`) là trình duyệt khối (block explorer) cho phép tra cứu công khai địa chỉ hợp đồng, lịch sử giao dịch, số dư ETH, giao dịch nội bộ (*Internal Transactions*), nhật ký sự kiện (*Logs/Events*) và chi phí gas thực tế của từng giao dịch [15].
+**Sepolia Etherscan** (`https://sepolia.etherscan.io`) là trình duyệt khối (block explorer) cho phép tra cứu công khai địa chỉ hợp đồng, lịch sử giao dịch, số dư ETH, giao dịch nội bộ (*Internal Transactions*), nhật ký sự kiện (*Logs/Events*) và chi phí gas thực tế của từng giao dịch [13].
 
-Sau khi triển khai, trên blockchain chỉ lưu bytecode đã biên dịch; người dùng bên ngoài không đọc trực tiếp được mã Solidity gốc. **Xác minh mã nguồn (Contract Verification)** là quá trình gửi mã nguồn `contracts/TimeLock.sol` cùng đúng cấu hình biên dịch (`v0.8.24+commit.e11b9ed9`, tắt tối ưu hóa, `default evmVersion`) lên Etherscan (thông qua plugin `Contract Verification` của Remix hoặc giao diện web của Etherscan) [15]. Etherscan biên dịch lại mã nguồn này và đối chiếu với bytecode trên chuỗi; khi trùng khớp hoàn toàn (*Exact Match*), Etherscan công khai mã nguồn, hiển thị dấu tích xanh xác thực và tự động sinh hai giao diện **Read Contract** và **Write Contract** giúp bất kỳ ai cũng có thể đọc trạng thái và tương tác trực tiếp với hợp đồng.
+Sau khi triển khai, trên blockchain chỉ lưu bytecode đã biên dịch; người dùng bên ngoài không đọc trực tiếp được mã Solidity gốc. **Xác minh mã nguồn (Contract Verification)** là quá trình gửi mã nguồn `contracts/TimeLock.sol` cùng đúng cấu hình biên dịch (`v0.8.24+commit.e11b9ed9`, tắt tối ưu hóa, `default evmVersion`) lên Etherscan (thông qua plugin `Contract Verification` của Remix hoặc giao diện web của Etherscan) [13]. Etherscan biên dịch lại mã nguồn này và đối chiếu với bytecode trên chuỗi; khi trùng khớp hoàn toàn (*Exact Match*), Etherscan công khai mã nguồn, hiển thị dấu tích xanh xác thực và tự động sinh hai giao diện **Read Contract** và **Write Contract** giúp bất kỳ ai cũng có thể đọc trạng thái và tương tác trực tiếp với hợp đồng.
 
 
 
@@ -425,13 +425,13 @@ function timeLeft(uint256 id) external view lockExists(id) returns (uint256) {
 
 Modifier `lockExists` gom phần kiểm tra id hợp lệ vào một chỗ và được dùng cho `withdraw`, `extendLock`, `getLock` và `timeLeft`. Ký hiệu `_;` đánh dấu vị trí thân hàm được chèn vào sau phần kiểm tra.
 
-Ba hàm `getLock`, `getLocksOf`, `timeLeft` khai báo `view`, tức chỉ đọc trạng thái. Khi gọi trực tiếp từ Remix hay Etherscan, chúng chạy trên node mà không tạo giao dịch nên không tốn gas; nếu một contract khác gọi chúng trong một giao dịch thì vẫn tính gas. Trong `timeLeft`, nhánh `if` trả 0 khi đã đến hạn để phép trừ `unlockTime - block.timestamp` không bị âm. Từ Solidity 0.8, phép trừ âm trên kiểu `uint256` làm giao dịch revert thay vì quay vòng về số rất lớn [10].
+Ba hàm `getLock`, `getLocksOf`, `timeLeft` khai báo `view`, tức chỉ đọc trạng thái. Khi gọi trực tiếp từ Remix hay Etherscan, chúng chạy trên node mà không tạo giao dịch nên không tốn gas; nếu một contract khác gọi chúng trong một giao dịch thì vẫn tính gas. Trong `timeLeft`, nhánh `if` trả 0 khi đã đến hạn để phép trừ `unlockTime - block.timestamp` không bị âm. Từ Solidity 0.8, phép trừ âm trên kiểu `uint256` làm giao dịch revert thay vì quay vòng về số rất lớn [14].
 
 ## 3.4. Các biện pháp an toàn
 
-**Chống reentrancy theo mẫu Checks-Effects-Interactions.** Khi contract chuyển ETH bằng `call`, nếu địa chỉ nhận là một contract thì mã của contract đó được thực thi. Mã này có thể gọi ngược lại `withdraw` trước khi lần gọi đầu kết thúc. Nếu `withdrawn` chỉ được đặt sau khi chuyển ETH, lần gọi lại vẫn vượt qua kiểm tra `!lock.withdrawn` và rút thêm lần nữa. Hàm `withdraw` vì vậy kiểm tra mọi điều kiện trước (Checks), đặt `withdrawn = true` (Effects), rồi mới chuyển ETH (Interactions). Lần gọi lại lúc đó gặp `withdrawn == true` và bị revert. Đây là mẫu được khuyến nghị trong tài liệu bảo mật của Solidity [11].
+**Chống reentrancy theo mẫu Checks-Effects-Interactions.** Khi contract chuyển ETH bằng `call`, nếu địa chỉ nhận là một contract thì mã của contract đó được thực thi. Mã này có thể gọi ngược lại `withdraw` trước khi lần gọi đầu kết thúc. Nếu `withdrawn` chỉ được đặt sau khi chuyển ETH, lần gọi lại vẫn vượt qua kiểm tra `!lock.withdrawn` và rút thêm lần nữa. Hàm `withdraw` vì vậy kiểm tra mọi điều kiện trước (Checks), đặt `withdrawn = true` (Effects), rồi mới chuyển ETH (Interactions). Lần gọi lại lúc đó gặp `withdrawn == true` và bị revert. Đây là mẫu được khuyến nghị trong tài liệu bảo mật của Solidity [15].
 
-**Dùng `call` thay cho `transfer`.** Hàm `transfer` chỉ chuyển kèm 2300 gas cho bên nhận [11]. Nếu beneficiary là một contract (ví dụ ví đa chữ ký) cần nhiều gas hơn để xử lý khi nhận ETH, `transfer` sẽ thất bại và ETH bị kẹt. `call` chuyển toàn bộ gas còn lại, còn rủi ro reentrancy đi kèm đã được xử lý bằng mẫu Checks-Effects-Interactions ở trên. Kết quả của `call` luôn được kiểm tra bằng `require(success, ...)`.
+**Dùng `call` thay cho `transfer`.** Hàm `transfer` chỉ chuyển kèm 2300 gas cho bên nhận [15]. Nếu beneficiary là một contract (ví dụ ví đa chữ ký) cần nhiều gas hơn để xử lý khi nhận ETH, `transfer` sẽ thất bại và ETH bị kẹt. `call` chuyển toàn bộ gas còn lại, còn rủi ro reentrancy đi kèm đã được xử lý bằng mẫu Checks-Effects-Interactions ở trên. Kết quả của `call` luôn được kiểm tra bằng `require(success, ...)`.
 
 **Kiểm soát quyền truy cập.** Contract không có tài khoản quản trị và không có hàm nào cho phép một bên thứ ba di chuyển ETH. Quyền gắn với từng khoản khóa: chỉ beneficiary được rút, chỉ owner được gia hạn. Owner cũng không thể hủy khóa hay lấy lại ETH sau khi đã tạo.
 
@@ -439,7 +439,7 @@ Ba hàm `getLock`, `getLocksOf`, `timeLeft` khai báo `view`, tức chỉ đọc
 
 **Chặn gia hạn sau khi đến hạn.** Khi đã đến hạn, quyền rút thuộc về beneficiary. Nếu không có kiểm tra `block.timestamp < lock.unlockTime`, owner có thể theo dõi và gia hạn ngay khi đến hạn, giữ ETH của beneficiary vô thời hạn.
 
-**An toàn số học.** Từ phiên bản 0.8, Solidity mặc định kiểm tra tràn số và giao dịch sẽ revert nếu kết quả vượt ngưỡng của kiểu dữ liệu [10]. Biểu thức `block.timestamp + MAX_LOCK_DURATION` không thể tràn trong thực tế vì cả hai giá trị đều rất nhỏ so với giới hạn của `uint256`.
+**An toàn số học.** Từ phiên bản 0.8, Solidity mặc định kiểm tra tràn số và giao dịch sẽ revert nếu kết quả vượt ngưỡng của kiểu dữ liệu [14]. Biểu thức `block.timestamp + MAX_LOCK_DURATION` không thể tràn trong thực tế vì cả hai giá trị đều rất nhỏ so với giới hạn của `uint256`.
 
 **Không nhận ETH ngoài `createLock`.** Contract không khai báo `receive` hay `fallback`, nên giao dịch gửi ETH trực tiếp tới địa chỉ contract sẽ bị revert. ETH chỉ vào contract thông qua `createLock` và luôn gắn với một khoản khóa cụ thể.
 
@@ -511,7 +511,7 @@ Sau khi `contracts/TimeLock.sol` vượt qua toàn bộ 12/12 unit test và 6/6 
 - **Trình biên dịch:** `Solidity v0.8.24+commit.e11b9ed9`, `Optimization: No`, `evmVersion: default`.
 - **Tham số constructor:** không có.
 
-**Kết quả triển khai và xác minh thực tế:**
+_Bảng 3.9. Kết quả triển khai và xác minh trên Sepolia._
 
 | Hạng mục | Giá trị ghi nhận trên Sepolia |
 |---|---|
@@ -555,16 +555,16 @@ Ngày 30/11/2026, nhóm kết nối Remix IDE trực tiếp vào contract đã t
 - **Ví 1 (`Owner`):** `0x1AaD4e18ED229096d352258B7aA48f8b2e91881c`
 - **Ví 2 (`Beneficiary`):** `0x2d80354D374aE1da75d634a428e4158B6979E7B6`
 
-**Tổng hợp kết quả thực hiện kịch bản 4 bước:**
+_Bảng 3.10. Kết quả kịch bản demo trên Sepolia._
 
 | Bước | Thao tác | Người gọi | Tx Hash / Trạng thái | Block | Kết quả xác minh |
 |---|---|---|---|---|---|
-| 1 | Tạo khóa (`createLock`, `id = 1`, `0.001 ETH`, `unlockTime = 1796038043`) | Ví 1 (`Owner`) | `0x1118dcad74d6ec6e875edf9cdf8a279a2b07c073e45117c1897adcd1dc5864bc` (`Success`) | `12243208` | Contract nhận `0.001 ETH`, phát event `LockCreated`; `getLock(1)` ghi đúng thông tin (`withdrawn = false`), `timeLeft(1) = 95` giây |
+| 1 | Tạo khóa (`createLock`, `id = 3`, `0.001 ETH`, `unlockTime = 1796051416`) | Ví 1 (`Owner`) | `0x1e4f05f6abee9875c8c48875b8143e6e9835ff4a557b9b79be5f2cfbccfd6626` (`Success`) | `12244242` | Contract nhận `0.001 ETH`, phát event `LockCreated` với `id = 3` |
 | 2 | Rút trước hạn (`withdraw(3)`) | Ví 2 (`Beneficiary`) | Bị chặn ở bước `estimateGas` trên Remix | — | EVM trả về `execution reverted: "TimeLock: still locked"`, ngăn rút tiền trước hạn mà không tốn phí giao dịch |
 | 3 | Gia hạn khóa (`extendLock(3, 1796051536)`) | Ví 1 (`Owner`) | `0x0f51c867254d5da2f19bfc1e2fb1d3421d763c37fbcd1a45e97b57f8c4aea9b8` (`Success`) | `12244250` | Gia hạn thành công khi khóa còn hạn, cập nhật `unlockTime` mới (`1796051536`) |
 | 4 | Rút sau hạn (`withdraw(3)`) | Ví 2 (`Beneficiary`) | `0x78c79e412497e491e5084dcdd85144ca7703e84ab5ff8bfad68cfd3f5fe2b8a4` (`Success`) | `12244271` | Contract chuyển `0.001 ETH` về Ví 2, phát event `Withdrawn(3, 0x2d80...E7B6, 1000000000000000)`; kiểm tra `getLock` sau khi rút xác nhận `withdrawn = true` |
 
-**Minh chứng các bước trên Remix IDE và Sepolia Etherscan:**
+Hình 3.13 và Hình 3.14 minh họa giao dịch `createLock` đầu tiên trên contract (khoản khóa `id = 1`, block `12243208`). Khoản khóa `id = 3` dùng ở các bước 2–4 được tạo bằng cùng thao tác tại giao dịch `0x1e4f05f6…fd6626` (block `12244242`).
 
 ![Giao dịch createLock trên Sepolia Etherscan](images/ngay-4/05-sepolia-create-lock-etherscan-overview.png)
 
@@ -594,7 +594,9 @@ Các ảnh phụ trợ chi tiết về `Gas Used`, `Input Data` và trạng thá
 
 ### 3.6.3. Phân tích chi phí gas
 
-Bảng dưới đây tổng hợp chi phí gas đo thực tế trên mạng **Sepolia** (và đối chiếu tương quan với **Remix VM (Osaka)** ở biên bản Ngày 2):
+Bảng 3.11 tổng hợp chi phí gas đo thực tế trên mạng **Sepolia** (và đối chiếu tương quan với **Remix VM (Osaka)** ở biên bản Ngày 2).
+
+_Bảng 3.11. Chi phí gas của các thao tác trên Sepolia._
 
 | Thao tác / Hàm | Loại giao dịch | Gas Limit | Gas Used (Sepolia) | Gas Price (Gwei) | Phí giao dịch (ETH) |
 |---|---|---|---|---|---|
@@ -633,19 +635,18 @@ Bảng dưới đây tổng hợp chi phí gas đo thực tế trên mạng **Se
 
 [9] OpenZeppelin, “VestingWallet,” *OpenZeppelin Contracts Documentation*. [Online]. Available: https://docs.openzeppelin.com/contracts/5.x/api/finance#VestingWallet. [Accessed: Nov. 29, 2026].
 
-[10] Solidity Team, “Checked or Unchecked Arithmetic,” *Solidity Documentation*. [Online]. Available: https://docs.soliditylang.org/en/latest/control-structures.html#checked-or-unchecked-arithmetic. [Accessed: Nov. 29, 2026].
+[10] Remix Project, “Remix IDE Documentation,” *Remix IDE*. [Online]. Available: https://remix-ide.readthedocs.io/en/latest/. [Accessed: Nov. 30, 2026].
 
-[11] Solidity Team, “Security Considerations,” *Solidity Documentation*. [Online]. Available: https://docs.soliditylang.org/en/latest/security-considerations.html. [Accessed: Nov. 29, 2026].
+[11] MetaMask, “MetaMask Documentation.” [Online]. Available: https://docs.metamask.io/. [Accessed: Nov. 30, 2026].
 
-[12] Remix Project, “Remix IDE Documentation,” *Remix IDE*. [Online]. Available: https://remix-ide.readthedocs.io/en/latest/. [Accessed: Nov. 30, 2026].
+[12] Ethereum, “Networks,” *Ethereum Developer Documentation*. [Online]. Available: https://ethereum.org/developers/docs/networks/. [Accessed: Nov. 30, 2026].
 
-[13] MetaMask, “MetaMask Documentation.” [Online]. Available: https://docs.metamask.io/. [Accessed: Nov. 30, 2026].
+[13] Etherscan, “Verifying Contracts,” *Etherscan Documentation*. [Online]. Available: https://docs.etherscan.io/tutorials/verifying-contracts. [Accessed: Nov. 30, 2026].
 
-[14] Ethereum, “Networks,” *Ethereum Developer Documentation*. [Online]. Available: https://ethereum.org/developers/docs/networks/. [Accessed: Nov. 30, 2026].
+[14] Solidity Team, “Checked or Unchecked Arithmetic,” *Solidity Documentation*. [Online]. Available: https://docs.soliditylang.org/en/latest/control-structures.html#checked-or-unchecked-arithmetic. [Accessed: Nov. 29, 2026].
 
-[15] Etherscan, “Verifying Contracts,” *Etherscan Documentation*. [Online]. Available: https://docs.etherscan.io/tutorials/verifying-contracts. [Accessed: Nov. 30, 2026].
+[15] Solidity Team, “Security Considerations,” *Solidity Documentation*. [Online]. Available: https://docs.soliditylang.org/en/latest/security-considerations.html. [Accessed: Nov. 29, 2026].
 
-> Đây là bản nháp làm việc của các chương và danh mục nguồn tham khảo. Khi ghép báo cáo cuối cùng, rà soát lại số thứ tự trích dẫn theo thứ tự xuất hiện chuẩn IEEE (các nguồn `[12]–[15]` được dẫn ở mục 2.7 trước `[10]–[11]` ở Chương 3) và chỉ giữ tài liệu thực sự được viện dẫn trong nội dung.
 
 Link docs báo cáo: 
 https://docs.google.com/document/d/1ZiR-6wNgx5q5ApIjt74AHa3Ulqd6l9hGVSFaepiGg1A/edit?usp=sharing
