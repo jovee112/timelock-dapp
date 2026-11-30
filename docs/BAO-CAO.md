@@ -70,7 +70,7 @@ Kết quả của đồ án phụ thuộc vào việc cài đặt chính xác c�
 
 Nhóm thực hiện theo các bước: thống nhất interface và quy tắc nghiệp vụ; viết contract; biên dịch bằng Solidity 0.8.24; kiểm thử các điều kiện đầu vào, quyền và trạng thái; thử thủ công các trường hợp phụ thuộc vào thời gian; triển khai lên Sepolia; cuối cùng ghi nhận giao dịch, kết quả, ảnh minh họa và giới hạn của mô hình. Remix hỗ trợ viết, biên dịch và chạy unit test Solidity trong một môi trường riêng [3].
 
-Các kiểm thử được chia làm hai nhóm. Unit test bao gồm tạo khóa, kiểm tra dữ liệu đầu vào, rút trước hạn, gia hạn và truy vấn danh sách. Các tình huống rút sau hạn, rút lần hai, xác nhận người gọi không phải beneficiary sau khi khóa đã hết hạn, gia hạn sau hạn và thay đổi `timeLeft` qua thời gian cần được kiểm tra thủ công trên Remix VM. Remix Unit Testing cho phép tùy chỉnh `sender` và `value`, nhưng không có cấu hình timestamp trong ngữ cảnh test được mô tả [3]; vì vậy, một lần gọi `withdraw` khi khóa còn hạn không đủ để khẳng định riêng rằng kiểm tra quyền beneficiary hoạt động. Event cần được đối chiếu trong transaction logs của Remix. Kết quả chỉ được điền vào báo cáo sau khi thực sự chạy test hoặc demo.
+Các kiểm thử được chia làm hai nhóm. Unit test bao gồm tạo khóa, kiểm tra dữ liệu đầu vào, rút trước hạn, gia hạn và truy vấn danh sách. Các tình huống rút sau hạn, rút lần hai, xác nhận người gọi không phải beneficiary sau khi khóa đã hết hạn, gia hạn sau hạn và thay đổi `timeLeft` qua thời gian cần được kiểm tra thủ công trên Remix VM. Remix Unit Testing cho phép tùy chỉnh `sender` và `value`, nhưng không có cấu hình timestamp trong ngữ cảnh test được mô tả [3]; vì vậy, một lần gọi `withdraw` khi khóa còn hạn không đủ để khẳng định riêng rằng kiểm tra quyền beneficiary hoạt động. Event cần được đối chiếu trong transaction logs của Remix.
 
 ## 1.6. Bố cục báo cáo
 
@@ -96,7 +96,7 @@ Smart contract là chương trình và dữ liệu được triển khai tại m
 
 Ethereum Virtual Machine (EVM) thực thi bytecode của contract. Các nút xử lý cùng giao dịch theo cùng quy tắc để đạt cùng kết quả trạng thái. Dữ liệu lưu trữ được giữ lại giữa các giao dịch, còn bộ nhớ tạm chỉ tồn tại trong một lần thực thi. Gas đo lượng tài nguyên tính toán và thao tác cần cho giao dịch, qua đó giới hạn và định giá việc thực thi [8].
 
-Trong đồ án, `TimeLock.sol` được biên dịch sang bytecode để EVM thực thi. Tạo, gia hạn và rút khóa đều làm thay đổi trạng thái nên được gửi dưới dạng giao dịch. Hàm `view` có thể được gọi ngoài chuỗi để đọc dữ liệu mà không gửi giao dịch; nếu được gọi trong một giao dịch khác, việc đọc vẫn diễn ra trong lần thực thi đó.
+Trong đồ án, `TimeLock.sol` được biên dịch sang bytecode để EVM thực thi. Tạo, gia hạn và rút khóa đều làm thay đổi trạng thái nên được gửi dưới dạng giao dịch. Hàm `view` chỉ đọc trạng thái (xem mục 3.3.4).
 
 ## 2.4. Solidity và thời gian trong contract
 
@@ -524,29 +524,19 @@ _Bảng 3.9. Kết quả triển khai và xác minh trên Sepolia._
 | Trạng thái xác minh | `Source Code Verified (Exact Match)` – định dạng `Standard Json-Input` |
 | Liên kết Sepolia Etherscan | https://sepolia.etherscan.io/address/0xDD8d00369a335487FFbffA418d023Ee2F60ce872#code |
 
+Giao dịch triển khai được ghi nhận như Hình 3.8; chi tiết gas của giao dịch này được phân tích ở mục 3.6.3.
+
 ![Thông tin giao dịch triển khai TimeLock trên Sepolia Etherscan](images/ngay-3/tx-details-1.png)
 
 _Hình 3.8. Thông tin giao dịch triển khai hợp đồng `TimeLock` trên Sepolia Etherscan (Block 12237487)._
-
-![Chi tiết gas và phí giao dịch triển khai trên Sepolia Etherscan](images/ngay-3/tx-details-2.png)
-
-_Hình 3.9. Chi tiết Gas Limit, Gas Used (10.214.749 gas) và cấu trúc phí EIP-1559 của giao dịch triển khai._
 
 Tiếp theo, nhóm sử dụng plugin **Contract Verification** trên Remix kết hợp API Key của Etherscan để xác minh mã nguồn. Kết quả đạt **`Source Code Verified (Exact Match)`**, xác nhận bytecode đang chạy tại `0xDD8d00369a335487FFbffA418d023Ee2F60ce872` khớp hoàn toàn với tệp `contracts/TimeLock.sol` ở commit `4cb5734`.
 
 ![Trạng thái xác minh mã nguồn Exact Match trên Sepolia Etherscan](images/ngay-3/verify-contract.png)
 
-_Hình 3.10. Hợp đồng `TimeLock` sau khi xác minh thành công (`Source Code Verified – Exact Match`) trên Sepolia Etherscan._
+_Hình 3.9. Hợp đồng `TimeLock` sau khi xác minh thành công (`Source Code Verified – Exact Match`) trên Sepolia Etherscan._
 
 Sau khi xác minh, Sepolia Etherscan hiển thị đầy đủ 5 hàm truy vấn ở tab **Read Contract** (`MAX_LOCK_DURATION`, `getLock`, `getLocksOf`, `lockCount`, `timeLeft`) và 3 hàm ghi ở tab **Write Contract** (`createLock`, `extendLock`, `withdraw`), giúp người dùng và giảng viên có thể tra cứu hoặc kiểm chứng trực tiếp trên trình duyệt.
-
-![Danh sách hàm Read Contract trên Sepolia Etherscan](images/ngay-3/cac-ham-cua-read-contract.png)
-
-_Hình 3.11. Các hàm đọc trạng thái (`Read Contract`) của `TimeLock` hiển thị trên Sepolia Etherscan._
-
-![Danh sách hàm Write Contract trên Sepolia Etherscan](images/ngay-3/cac-ham-cua-write-contract.png)
-
-_Hình 3.12. Các hàm ghi trạng thái (`Write Contract`) của `TimeLock` hiển thị trên Sepolia Etherscan._
 
 ### 3.6.2. Kịch bản và kết quả demo trên Sepolia
 
@@ -564,31 +554,23 @@ _Bảng 3.10. Kết quả kịch bản demo trên Sepolia._
 | 3 | Gia hạn khóa (`extendLock(3, 1796051536)`) | Ví 1 (`Owner`) | `0x0f51c867254d5da2f19bfc1e2fb1d3421d763c37fbcd1a45e97b57f8c4aea9b8` (`Success`) | `12244250` | Gia hạn thành công khi khóa còn hạn, cập nhật `unlockTime` mới (`1796051536`) |
 | 4 | Rút sau hạn (`withdraw(3)`) | Ví 2 (`Beneficiary`) | `0x78c79e412497e491e5084dcdd85144ca7703e84ab5ff8bfad68cfd3f5fe2b8a4` (`Success`) | `12244271` | Contract chuyển `0.001 ETH` về Ví 2, phát event `Withdrawn(3, 0x2d80...E7B6, 1000000000000000)`; kiểm tra `getLock` sau khi rút xác nhận `withdrawn = true` |
 
-Hình 3.13 và Hình 3.14 minh họa giao dịch `createLock` đầu tiên trên contract (khoản khóa `id = 1`, block `12243208`). Khoản khóa `id = 3` dùng ở các bước 2–4 được tạo bằng cùng thao tác tại giao dịch `0x1e4f05f6…fd6626` (block `12244242`).
-
-![Giao dịch createLock trên Sepolia Etherscan](images/ngay-4/05-sepolia-create-lock-etherscan-overview.png)
-
-_Hình 3.13. Giao dịch `createLock` (Block 12243208) chuyển `0.001 ETH` từ Ví 1 (`Owner`) vào contract `TimeLock`._
-
-![Event LockCreated trong Transaction Receipt Event Logs](images/ngay-4/07-sepolia-create-lock-etherscan-logs.png)
-
-_Hình 3.14. Event `LockCreated` được ghi nhận trong mục `Logs` trên Sepolia Etherscan (`id = 1`, `amount = 1000000000000000`, `unlockTime = 1796038043`)._
+Kết quả bốn bước của kịch bản được tổng hợp ở Bảng 3.10 và minh họa từ Hình 3.10 đến Hình 3.13 (khoản khóa `id = 3`).
 
 ![Chặn rút sớm với thông báo TimeLock: still locked trên Remix](images/ngay-4/08-sepolia-withdraw-som-bi-chan-remix.png)
 
-_Hình 3.15. Ví 2 (`Beneficiary`) thử gọi `withdraw(3)` trước hạn bị chặn ngay tại bước ước lượng gas với thông báo `"TimeLock: still locked"`._
+_Hình 3.10. Ví 2 (`Beneficiary`) thử gọi `withdraw(3)` trước hạn bị chặn ngay tại bước ước lượng gas với thông báo `"TimeLock: still locked"`._
 
 ![Giao dịch extendLock trên Sepolia Etherscan](images/ngay-4/09-sepolia-extend-lock-etherscan-overview.png)
 
-_Hình 3.16. Giao dịch `extendLock(3, 1796051536)` của Ví 1 (`Owner`) xác nhận thành công tại Block 12244250 (`Gas Used: 34,784`)._
+_Hình 3.11. Giao dịch `extendLock(3, 1796051536)` của Ví 1 (`Owner`) xác nhận thành công tại Block 12244250 (`Gas Used: 34,784`)._
 
 ![Giao dịch withdraw sau hạn trên Sepolia Etherscan](images/ngay-4/11-sepolia-withdraw-etherscan-overview.png)
 
-_Hình 3.17. Giao dịch `withdraw(3)` của Ví 2 (`Beneficiary`) sau khi hết hạn (Block 12244271), chuyển `0.001 ETH` từ contract về Ví 2._
+_Hình 3.12. Giao dịch `withdraw(3)` của Ví 2 (`Beneficiary`) sau khi hết hạn (Block 12244271), chuyển `0.001 ETH` từ contract về Ví 2._
 
 ![Event Withdrawn trong Logs của giao dịch withdraw trên Sepolia Etherscan](images/ngay-4/13-sepolia-withdraw-etherscan-logs.png)
 
-_Hình 3.18. Event `Withdrawn` phát ra khi rút thành công (`id = 3`, `to = 0x2d80...E7B6`, `amount = 1000000000000000`)._
+_Hình 3.13. Event `Withdrawn` phát ra khi rút thành công (`id = 3`, `to = 0x2d80...E7B6`, `amount = 1000000000000000`)._
 
 Các ảnh phụ trợ chi tiết về `Gas Used`, `Input Data` và trạng thái `getLock`/`timeLeft` trên Remix được lưu đầy đủ trong thư mục `docs/images/ngay-4/` (`03-...png` đến `14-...png`).
 
