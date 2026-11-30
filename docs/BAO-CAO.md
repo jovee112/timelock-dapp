@@ -1,26 +1,5 @@
 # Báo cáo đồ án: TimeLock Contract
 
-> **Bản nháp làm việc.** Cập nhật tên giảng viên, MSSV, kết quả kiểm thử, địa chỉ contract và hình minh họa sau khi nhóm hoàn thành. Không ghi kết quả giả định như kết quả đã đo được.
-
-## Thông tin bìa cần điền
-
-- Trường/Khoa: _(điền theo mẫu của môn học)_
-- Môn học: CSE465 – Chuỗi khối và Công nghệ sổ cái phân tán
-- Đề tài: Hợp đồng thông minh khóa ETH theo thời gian (TimeLock Contract)
-- Thành viên: Phong, Phúc, Ngân _(bổ sung họ tên đầy đủ, MSSV)_
-- Giảng viên: _(điền)_
-- Ngày nộp: _(điền)_
-
-## Dàn ý báo cáo
-
-1. **Chương 1 – Giới thiệu:** bối cảnh ứng dụng blockchain; bài toán khóa ETH theo thời gian; mục tiêu tổng quát và cụ thể; phạm vi, giới hạn, phương pháp thực hiện và bố cục báo cáo.
-2. **Chương 2 – Cơ sở lý thuyết và công cụ:** blockchain và sổ cái phân tán; Ethereum, tài khoản, giao dịch, EVM và smart contract; Solidity và thời gian trong block; nguyên lý time-lock và ứng dụng; Remix IDE, MetaMask, Remix VM, Sepolia và Etherscan. Ngân phụ trách lý thuyết; Phúc phụ trách công cụ.
-3. **Chương 3 – Phân tích, thiết kế, triển khai và kiểm thử:** yêu cầu chức năng/nghiệp vụ; kiến trúc và luồng xử lý; struct `Lock`, mapping, event và các hàm; cài đặt và biện pháp an toàn; thiết kế test case, môi trường và kết quả unit/manual test; triển khai, xác minh trên Sepolia, demo và phân tích gas. Phong phụ trách contract; Phúc phụ trách triển khai/demo/gas; Ngân phụ trách kiểm thử.
-4. **Chương 4 – Kết luận và hướng phát triển:** đối chiếu kết quả thực tế với mục tiêu; hạn chế của phiên bản hiện tại; hướng mở rộng và cải tiến.
-5. **Tài liệu tham khảo:** trình bày theo IEEE; mọi nguồn được trích trong nội dung phải có mục tương ứng ở cuối báo cáo.
-
----
-
 # Chương 1. Giới thiệu
 
 ## 1.1. Bối cảnh
@@ -596,6 +575,25 @@ _Bảng 3.11. Chi phí gas của các thao tác trên Sepolia._
 4. **Gia hạn (`extendLock`, `34,784 gas`)** là hàm ghi rẻ nhất (chỉ bằng khoảng **3,4%** so với `createLock`) vì chỉ ghi đè duy nhất một ô storage đã có sẵn giá trị khác `0` (`lock.unlockTime = newUnlockTime`), không chuyển ETH và chỉ phát event `LockExtended`.
 5. **Các hàm đọc (`view`)** không tạo giao dịch trên chuỗi khi người dùng truy vấn trực tiếp qua Remix hay Etherscan nên không phát sinh phí gas.
 6. **Gợi ý tối ưu cho phiên bản sau:** Nếu triển khai thực tế, có thể bật `Optimization` (ví dụ `200 runs`) khi biên dịch và sắp xếp đóng gói trường `bool withdrawn` ngay sau trường `address beneficiary` trong struct `Lock` (gộp chung vào cùng một slot 256-bit `160 + 8 = 168 bit`), qua đó giảm bớt một thao tác ghi storage mỗi lần gọi `createLock`.
+
+# Chương 4. Kết luận và hướng phát triển
+
+## 4.1. Kết quả đạt được
+
+- Nhóm đã xây dựng hợp đồng `TimeLock` bằng Solidity để khóa ETH đến một thời điểm định trước. Contract hỗ trợ tạo nhiều khoản khóa, chỉ định người thụ hưởng, gia hạn và truy vấn thông tin. Chỉ beneficiary được rút ETH sau khi đến hạn; owner chỉ được gia hạn khi khóa chưa hết hạn. Trạng thái đã rút được cập nhật trước khi chuyển ETH để ngăn việc rút lặp lại cùng một khoản khóa.
+- Kết quả kiểm thử gồm 12/12 unit test đạt và 6/6 bước thử thủ công đạt trên Remix VM. Các tình huống đã thử bao gồm đầu vào không hợp lệ, rút trước hạn, thao tác sai quyền, gia hạn, rút sau hạn và rút lần hai. Trong phạm vi các trường hợp này, contract hoạt động đúng với yêu cầu đã đặt ra. Contract cũng đã được triển khai, xác minh mã nguồn trên Sepolia Etherscan và chạy đủ kịch bản demo hai ví (mục 3.6).
+- Qua đồ án, nhóm đã thực hành quy trình xây dựng và kiểm thử smart contract trên Remix, đồng thời hiểu rõ hơn cách kiểm soát quyền, xử lý thời gian và cập nhật trạng thái khi chuyển ETH.
+
+## 4.2. Hạn chế
+
+- Contract hiện chỉ hỗ trợ ETH và mở toàn bộ số tiền của mỗi khoản khóa tại một thời điểm. Người thụ hưởng phải chủ động gọi hàm rút; contract không tự chuyển ETH khi đến hạn.
+- Sau khi tạo khóa, owner không thể đổi beneficiary hoặc hủy khóa. Nếu nhập sai địa chỉ, mất khóa riêng hoặc chỉ định một contract không nhận được ETH, khoản tiền có thể không rút được. Ngoài ra, danh sách khóa chưa được phân trang và vẫn chứa các khoản đã rút, nên việc truy vấn sẽ kém thuận tiện khi số lượng khóa tăng.
+- Bộ kiểm thử hiện tập trung vào các luồng nghiệp vụ chính. Kết quả đạt không bảo đảm contract không còn lỗi; các tình huống như bên nhận từ chối ETH, gọi lại contract và thao tác với ID không tồn tại cần được kiểm tra thêm.
+
+## 4.3. Hướng phát triển
+
+- Nhóm có thể mở rộng kiểm thử cho các tình huống còn thiếu, bổ sung kiểm thử tự động các mốc thời gian và rà soát bảo mật trước khi sử dụng thực tế. Việc phân trang danh sách khóa và lọc theo trạng thái cũng giúp truy vấn thuận tiện hơn.
+- Về chức năng, các phiên bản tiếp theo có thể hỗ trợ token ERC-20 và giải ngân theo nhiều đợt. Nếu bổ sung cơ chế đổi beneficiary hoặc hủy khóa, cần quy định rõ sự chấp thuận của các bên để bảo vệ quyền lợi người thụ hưởng. Những chức năng này nằm ngoài phạm vi phiên bản hiện tại.
 
 # Tài liệu tham khảo
 
