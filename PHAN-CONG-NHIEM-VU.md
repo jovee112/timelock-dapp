@@ -167,9 +167,10 @@ git push
   - [x] Phúc: deploy Sepolia (`0xDD8d00369a335487FFbffA418d023Ee2F60ce872`), verify (`Exact Match`), cập nhật địa chỉ contract + link Etherscan vào README. Đã đối chiếu: bytecode trên Sepolia khớp hoàn toàn với `contracts/TimeLock.sol` ở commit `4cb5734`
   - [x] Ngân: bản nháp Chương 2 (phần lý thuyết, mục 2.1–2.6). Còn thiếu mục [6]–[9] trong danh mục tài liệu tham khảo
   - [x] Cả nhóm: merge `dev` vào `main` sau khi deploy thành công (29/11)
-- [ ] Ngày 4: Demo xong trên Sepolia, có ảnh kết quả, bản nháp Chương 2 công cụ + Chương 3
+- [x] Ngày 4: Demo xong trên Sepolia, có ảnh kết quả, bản nháp Chương 2 công cụ + Chương 3
   - [x] Phong: bản nháp Chương 3 phần contract (mục 3.1–3.4 trong `docs/BAO-CAO.md`, làm sớm ngày 29/11)
   - [x] Ngân: chụp ảnh kết quả unit test, bản nháp Chương 3 phần kiểm thử (mục 3.5, làm sớm ngày 29/11)
+  - [x] Phúc: chạy demo 2 ví trên Sepolia (`createLock`, rút sớm bị chặn, `extendLock`, `withdraw`), lưu ảnh minh chứng trong `docs/images/ngay-4/`, hoàn thiện mục 2.7 và mục 3.6 (triển khai, demo, phân tích gas) trong `docs/BAO-CAO.md`
 - [ ] Ngày 5: Video demo, báo cáo in xong, merge vào `main`
 
 **Phương án dự phòng:** nếu hết Ngày 3 vẫn chậm tiến độ, bỏ chức năng `extendLock` trước.

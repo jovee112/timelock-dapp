@@ -121,7 +121,36 @@ Những ví dụ này cần các quy tắc riêng phù hợp với từng ứng 
 
 ## 2.7. Công cụ sử dụng
 
-Phần này do Phúc bổ sung: Remix IDE và remixd; MetaMask; Remix VM; mạng thử nghiệm Sepolia; Etherscan và quy trình xác minh contract.
+Nhóm triển khai và kiểm thử hoàn toàn trên chuỗi công cụ chuẩn của hệ sinh thái Ethereum mà không xây dựng giao diện web riêng, gồm năm thành phần chính sau.
+
+### 2.7.1. Remix IDE và remixd
+
+**Remix IDE** là môi trường phát triển hợp đồng thông minh chạy trên trình duyệt, tích hợp trình soạn thảo Solidity, trình biên dịch (`Solidity Compiler`), công cụ triển khai và gọi hàm (`Deploy & Run Transactions`), plugin kiểm thử đơn vị (`Solidity Unit Testing`) và plugin xác minh mã nguồn (`Contract Verification`) [3], [12]. Trong đồ án, nhóm sử dụng Remix IDE phiên bản `2.6.17` cùng trình biên dịch Solidity `0.8.24+commit.e11b9ed9`.
+
+Vì Remix IDE chạy trong trình duyệt nên dữ liệu mặc định được lưu ở bộ nhớ cục bộ của trình duyệt. Để đồng bộ mã nguồn với kho Git của nhóm, các thành viên cài đặt **`@remix-project/remixd`** qua Node.js và kết nối thư mục dự án vào workspace `localhost` của Remix [12]. Khi chỉnh sửa hoặc chạy kiểm thử trên Remix, thay đổi được ghi trực tiếp xuống máy để quản lý phiên bản bằng Git trên nhánh `dev`.
+
+### 2.7.2. Remix VM
+
+**Remix VM** là máy ảo EVM giả lập chạy cục bộ ngay trong trình duyệt, đi kèm sẵn 15 tài khoản thử nghiệm (mỗi tài khoản có sẵn `100 ETH` ảo) [12]. Giao dịch trên Remix VM được xác nhận tức thì và không tốn ETH thật hay ETH testnet. Nhóm dùng Remix VM (môi trường `Remix VM (Osaka)`) để kiểm tra nhanh logic của `TimeLock.sol` và thực hiện các test case thủ công phụ thuộc thời gian trước khi đưa hợp đồng lên mạng thử nghiệm Sepolia.
+
+### 2.7.3. MetaMask
+
+**MetaMask** là ví không lưu ký (non-custodial wallet) hoạt động dưới dạng tiện ích mở rộng trình duyệt, cho phép quản lý khóa riêng của các tài khoản EOA, kết nối với ứng dụng web và ký giao dịch trước khi phát lên mạng Ethereum [13]. Trong đồ án, nhóm tạo hai tài khoản testnet tách biệt hoàn toàn với ví có tài sản thật:
+
+- **Ví 1 (`Owner`):** dùng để triển khai contract, gửi ETH khi gọi `createLock` và thực hiện `extendLock`.
+- **Ví 2 (`Beneficiary`):** dùng để minh họa trường hợp rút sớm bị chặn và gọi `withdraw` sau khi đến hạn.
+
+Khi chuyển môi trường trên Remix từ Remix VM sang `Injected Provider - MetaMask` (hoặc kết nối qua `WalletConnect - MetaMask`), mọi hàm ghi trạng thái đều yêu cầu người dùng xem trước ước lượng gas và xác nhận ký giao dịch trên MetaMask.
+
+### 2.7.4. Mạng thử nghiệm Sepolia
+
+**Sepolia** (`Chain ID: 11155111`) là mạng thử nghiệm proof-of-stake chính thức được Ethereum khuyến nghị cho việc phát triển và thử nghiệm ứng dụng [14]. Sepolia mô phỏng sát cơ chế đồng thuận, thời gian tạo khối (~12 giây/block), cơ chế tính phí EIP-1559 và trạng thái công khai của Ethereum mainnet, nhưng sử dụng **Sepolia ETH** không có giá trị kinh tế, được cấp miễn phí qua các vòi cấp phát (faucet). Triển khai trên Sepolia cho phép kiểm chứng hợp đồng trong điều kiện mạng phân tán thực tế thay vì chỉ dừng ở môi trường giả lập cục bộ.
+
+### 2.7.5. Etherscan và quy trình xác minh mã nguồn
+
+**Sepolia Etherscan** (`https://sepolia.etherscan.io`) là trình duyệt khối (block explorer) cho phép tra cứu công khai địa chỉ hợp đồng, lịch sử giao dịch, số dư ETH, giao dịch nội bộ (*Internal Transactions*), nhật ký sự kiện (*Logs/Events*) và chi phí gas thực tế của từng giao dịch [15].
+
+Sau khi triển khai, trên blockchain chỉ lưu bytecode đã biên dịch; người dùng bên ngoài không đọc trực tiếp được mã Solidity gốc. **Xác minh mã nguồn (Contract Verification)** là quá trình gửi mã nguồn `contracts/TimeLock.sol` cùng đúng cấu hình biên dịch (`v0.8.24+commit.e11b9ed9`, tắt tối ưu hóa, `default evmVersion`) lên Etherscan (thông qua plugin `Contract Verification` của Remix hoặc giao diện web của Etherscan) [15]. Etherscan biên dịch lại mã nguồn này và đối chiếu với bytecode trên chuỗi; khi trùng khớp hoàn toàn (*Exact Match*), Etherscan công khai mã nguồn, hiển thị dấu tích xanh xác thực và tự động sinh hai giao diện **Read Contract** và **Write Contract** giúp bất kỳ ai cũng có thể đọc trạng thái và tương tác trực tiếp với hợp đồng.
 
 
 
@@ -472,7 +501,117 @@ Unit test đạt 12/12; kiểm thử thủ công đạt 6/6 trên Remix VM. Các
 
 ## 3.6. Triển khai trên Sepolia, demo và phân tích gas
 
-> _Phúc viết: deploy, xác minh trên Etherscan, kịch bản demo, bảng gas của từng hàm._
+### 3.6.1. Triển khai và xác minh trên Sepolia
+
+Sau khi `contracts/TimeLock.sol` vượt qua toàn bộ 12/12 unit test và 6/6 kịch bản kiểm thử thủ công trên Remix VM, nhóm chốt bản mã nguồn cuối (commit `4cb5734`) và tiến hành triển khai lên mạng thử nghiệm **Ethereum Sepolia** vào ngày 29/11/2026.
+
+**Cấu hình biên dịch và triển khai:**
+
+- **Môi trường:** Remix IDE `2.6.17` kết nối ví MetaMask trên mạng `Sepolia (Chain ID: 11155111)`.
+- **Trình biên dịch:** `Solidity v0.8.24+commit.e11b9ed9`, `Optimization: No`, `evmVersion: default`.
+- **Tham số constructor:** không có.
+
+**Kết quả triển khai và xác minh thực tế:**
+
+| Hạng mục | Giá trị ghi nhận trên Sepolia |
+|---|---|
+| Địa chỉ ví triển khai (`Owner`) | `0x1AaD4e18ED229096d352258B7aA48f8b2e91881c` |
+| Địa chỉ contract `TimeLock` | `0xDD8d00369a335487FFbffA418d023Ee2F60ce872` |
+| Transaction Hash triển khai | `0xbb586f9cb37c1894a9c986fd2b4238383d03d6b633779ad3ab4f9f31734203b0` |
+| Block xác nhận | `12237487` (`Nov-29-2026 02:59:48 PM +UTC`) |
+| Gas Limit / Gas Used | `10,296,986` / `10,214,749` (`99,2%`) |
+| Gas Price / Phí giao dịch | `1.500000015 Gwei` / `0.015322123653221235 ETH` |
+| Trạng thái xác minh | `Source Code Verified (Exact Match)` – định dạng `Standard Json-Input` |
+| Liên kết Sepolia Etherscan | https://sepolia.etherscan.io/address/0xDD8d00369a335487FFbffA418d023Ee2F60ce872#code |
+
+![Thông tin giao dịch triển khai TimeLock trên Sepolia Etherscan](images/ngay-3/tx-details-1.png)
+
+_Hình 3.8. Thông tin giao dịch triển khai hợp đồng `TimeLock` trên Sepolia Etherscan (Block 12237487)._
+
+![Chi tiết gas và phí giao dịch triển khai trên Sepolia Etherscan](images/ngay-3/tx-details-2.png)
+
+_Hình 3.9. Chi tiết Gas Limit, Gas Used (10.214.749 gas) và cấu trúc phí EIP-1559 của giao dịch triển khai._
+
+Tiếp theo, nhóm sử dụng plugin **Contract Verification** trên Remix kết hợp API Key của Etherscan để xác minh mã nguồn. Kết quả đạt **`Source Code Verified (Exact Match)`**, xác nhận bytecode đang chạy tại `0xDD8d00369a335487FFbffA418d023Ee2F60ce872` khớp hoàn toàn với tệp `contracts/TimeLock.sol` ở commit `4cb5734`.
+
+![Trạng thái xác minh mã nguồn Exact Match trên Sepolia Etherscan](images/ngay-3/verify-contract.png)
+
+_Hình 3.10. Hợp đồng `TimeLock` sau khi xác minh thành công (`Source Code Verified – Exact Match`) trên Sepolia Etherscan._
+
+Sau khi xác minh, Sepolia Etherscan hiển thị đầy đủ 5 hàm truy vấn ở tab **Read Contract** (`MAX_LOCK_DURATION`, `getLock`, `getLocksOf`, `lockCount`, `timeLeft`) và 3 hàm ghi ở tab **Write Contract** (`createLock`, `extendLock`, `withdraw`), giúp người dùng và giảng viên có thể tra cứu hoặc kiểm chứng trực tiếp trên trình duyệt.
+
+![Danh sách hàm Read Contract trên Sepolia Etherscan](images/ngay-3/cac-ham-cua-read-contract.png)
+
+_Hình 3.11. Các hàm đọc trạng thái (`Read Contract`) của `TimeLock` hiển thị trên Sepolia Etherscan._
+
+![Danh sách hàm Write Contract trên Sepolia Etherscan](images/ngay-3/cac-ham-cua-write-contract.png)
+
+_Hình 3.12. Các hàm ghi trạng thái (`Write Contract`) của `TimeLock` hiển thị trên Sepolia Etherscan._
+
+### 3.6.2. Kịch bản và kết quả demo trên Sepolia
+
+Ngày 30/11/2026, nhóm kết nối Remix IDE trực tiếp vào contract đã triển khai (`0xDD8d00369a335487FFbffA418d023Ee2F60ce872`) bằng tính năng **Add Contract** (không deploy lại) và thực hiện kịch bản demo 2 ví MetaMask trên mạng **Sepolia**:
+
+- **Ví 1 (`Owner`):** `0x1AaD4e18ED229096d352258B7aA48f8b2e91881c`
+- **Ví 2 (`Beneficiary`):** `0x2d80354D374aE1da75d634a428e4158B6979E7B6`
+
+**Tổng hợp kết quả thực hiện kịch bản 4 bước:**
+
+| Bước | Thao tác | Người gọi | Tx Hash / Trạng thái | Block | Kết quả xác minh |
+|---|---|---|---|---|---|
+| 1 | Tạo khóa (`createLock`, `id = 1`, `0.001 ETH`, `unlockTime = 1796038043`) | Ví 1 (`Owner`) | `0x1118dcad74d6ec6e875edf9cdf8a279a2b07c073e45117c1897adcd1dc5864bc` (`Success`) | `12243208` | Contract nhận `0.001 ETH`, phát event `LockCreated`; `getLock(1)` ghi đúng thông tin (`withdrawn = false`), `timeLeft(1) = 95` giây |
+| 2 | Rút trước hạn (`withdraw(3)`) | Ví 2 (`Beneficiary`) | Bị chặn ở bước `estimateGas` trên Remix | — | EVM trả về `execution reverted: "TimeLock: still locked"`, ngăn rút tiền trước hạn mà không tốn phí giao dịch |
+| 3 | Gia hạn khóa (`extendLock(3, 1796051536)`) | Ví 1 (`Owner`) | `0x0f51c867254d5da2f19bfc1e2fb1d3421d763c37fbcd1a45e97b57f8c4aea9b8` (`Success`) | `12244250` | Gia hạn thành công khi khóa còn hạn, cập nhật `unlockTime` mới (`1796051536`) |
+| 4 | Rút sau hạn (`withdraw(3)`) | Ví 2 (`Beneficiary`) | `0x78c79e412497e491e5084dcdd85144ca7703e84ab5ff8bfad68cfd3f5fe2b8a4` (`Success`) | `12244271` | Contract chuyển `0.001 ETH` về Ví 2, phát event `Withdrawn(3, 0x2d80...E7B6, 1000000000000000)`; kiểm tra `getLock` sau khi rút xác nhận `withdrawn = true` |
+
+**Minh chứng các bước trên Remix IDE và Sepolia Etherscan:**
+
+![Giao dịch createLock trên Sepolia Etherscan](images/ngay-4/05-sepolia-create-lock-etherscan-overview.png)
+
+_Hình 3.13. Giao dịch `createLock` (Block 12243208) chuyển `0.001 ETH` từ Ví 1 (`Owner`) vào contract `TimeLock`._
+
+![Event LockCreated trong Transaction Receipt Event Logs](images/ngay-4/07-sepolia-create-lock-etherscan-logs.png)
+
+_Hình 3.14. Event `LockCreated` được ghi nhận trong mục `Logs` trên Sepolia Etherscan (`id = 1`, `amount = 1000000000000000`, `unlockTime = 1796038043`)._
+
+![Chặn rút sớm với thông báo TimeLock: still locked trên Remix](images/ngay-4/08-sepolia-withdraw-som-bi-chan-remix.png)
+
+_Hình 3.15. Ví 2 (`Beneficiary`) thử gọi `withdraw(3)` trước hạn bị chặn ngay tại bước ước lượng gas với thông báo `"TimeLock: still locked"`._
+
+![Giao dịch extendLock trên Sepolia Etherscan](images/ngay-4/09-sepolia-extend-lock-etherscan-overview.png)
+
+_Hình 3.16. Giao dịch `extendLock(3, 1796051536)` của Ví 1 (`Owner`) xác nhận thành công tại Block 12244250 (`Gas Used: 34,784`)._
+
+![Giao dịch withdraw sau hạn trên Sepolia Etherscan](images/ngay-4/11-sepolia-withdraw-etherscan-overview.png)
+
+_Hình 3.17. Giao dịch `withdraw(3)` của Ví 2 (`Beneficiary`) sau khi hết hạn (Block 12244271), chuyển `0.001 ETH` từ contract về Ví 2._
+
+![Event Withdrawn trong Logs của giao dịch withdraw trên Sepolia Etherscan](images/ngay-4/13-sepolia-withdraw-etherscan-logs.png)
+
+_Hình 3.18. Event `Withdrawn` phát ra khi rút thành công (`id = 3`, `to = 0x2d80...E7B6`, `amount = 1000000000000000`)._
+
+Các ảnh phụ trợ chi tiết về `Gas Used`, `Input Data` và trạng thái `getLock`/`timeLeft` trên Remix được lưu đầy đủ trong thư mục `docs/images/ngay-4/` (`03-...png` đến `14-...png`).
+
+### 3.6.3. Phân tích chi phí gas
+
+Bảng dưới đây tổng hợp chi phí gas đo thực tế trên mạng **Sepolia** (và đối chiếu tương quan với **Remix VM (Osaka)** ở biên bản Ngày 2):
+
+| Thao tác / Hàm | Loại giao dịch | Gas Limit | Gas Used (Sepolia) | Gas Price (Gwei) | Phí giao dịch (ETH) |
+|---|---|---|---|---|---|
+| `Deploy TimeLock` | Tạo contract (1 lần) | `10,296,986` | `10,214,749` (`99,2%`) | `1.500000015` | `0.015322123653221235` |
+| `createLock(beneficiary, unlockTime)` | Ghi trạng thái (`payable`) | `1,028,636` | `1,019,378` (`99,1%`) | `1.500000008` | `0.001529067008155024` |
+| `withdraw(id)` | Ghi trạng thái + chuyển ETH | `150,352` | `149,177` (`99,22%`) | `1.500000008` | `0.000223765501193416` |
+| `extendLock(id, newUnlockTime)` | Ghi trạng thái | `35,144` | `34,784` (`98,98%`) | `1.500000008` | `0.000052176000278272` |
+| `getLock`, `getLocksOf`, `timeLeft`, `lockCount` | Hàm đọc (`view`) | — | `0` (gọi ngoài chuỗi) | — | `0` |
+
+**Nhận xét và phân tích nguyên nhân:**
+
+1. **Triển khai (`Deploy`, `10,214,749 gas`)** là thao tác tốn nhiều gas nhất nhưng chỉ thực hiện một lần duy nhất. Nguyên nhân là EVM phải lưu toàn bộ runtime bytecode của hợp đồng vào trạng thái chuỗi, và trong phiên bản này nhóm biên dịch với `Optimization: No` để đơn giản hóa bước đối chiếu mã nguồn.
+2. **Tạo khóa (`createLock`, `1,019,378 gas`)** tốn nhiều gas nhất trong các hàm nghiệp vụ vì khởi tạo nhiều ô lưu trữ mới từ trạng thái rỗng (`0` sang khác `0`): tăng `lockCount`, ghi toàn bộ 5 trường của struct `Lock` vào `_locks[id]`, đẩy `id` vào hai mảng động `_locksOf[owner]` và `_locksOf[beneficiary]` (khi `beneficiary != owner`), đồng thời phát event `LockCreated`.
+3. **Rút tiền (`withdraw`, `149,177 gas`)** tiêu tốn ít hơn khoảng **6,8 lần** so với `createLock` vì không cấp phát mảng mới mà chỉ cập nhật cờ `withdrawn = true` trong struct có sẵn, thực hiện lệnh `call` chuyển ETH cho `beneficiary` và phát event `Withdrawn`.
+4. **Gia hạn (`extendLock`, `34,784 gas`)** là hàm ghi rẻ nhất (chỉ bằng khoảng **3,4%** so với `createLock`) vì chỉ ghi đè duy nhất một ô storage đã có sẵn giá trị khác `0` (`lock.unlockTime = newUnlockTime`), không chuyển ETH và chỉ phát event `LockExtended`.
+5. **Các hàm đọc (`view`)** không tạo giao dịch trên chuỗi khi người dùng truy vấn trực tiếp qua Remix hay Etherscan nên không phát sinh phí gas.
+6. **Gợi ý tối ưu cho phiên bản sau:** Nếu triển khai thực tế, có thể bật `Optimization` (ví dụ `200 runs`) khi biên dịch và sắp xếp đóng gói trường `bool withdrawn` ngay sau trường `address beneficiary` trong struct `Lock` (gộp chung vào cùng một slot 256-bit `160 + 8 = 168 bit`), qua đó giảm bớt một thao tác ghi storage mỗi lần gọi `createLock`.
 
 # Tài liệu tham khảo
 
@@ -498,7 +637,15 @@ Unit test đạt 12/12; kiểm thử thủ công đạt 6/6 trên Remix VM. Các
 
 [11] Solidity Team, “Security Considerations,” *Solidity Documentation*. [Online]. Available: https://docs.soliditylang.org/en/latest/security-considerations.html. [Accessed: Nov. 29, 2026].
 
-> Đây là bản nháp Chương 1 và danh mục nguồn đã được trích trong chương. Khi ghép các chương còn lại, rà soát lại số thứ tự trích dẫn và chỉ giữ tài liệu thực sự được viện dẫn trong nội dung.
+[12] Remix Project, “Remix IDE Documentation,” *Remix IDE*. [Online]. Available: https://remix-ide.readthedocs.io/en/latest/. [Accessed: Nov. 30, 2026].
+
+[13] MetaMask, “MetaMask Documentation.” [Online]. Available: https://docs.metamask.io/. [Accessed: Nov. 30, 2026].
+
+[14] Ethereum, “Networks,” *Ethereum Developer Documentation*. [Online]. Available: https://ethereum.org/developers/docs/networks/. [Accessed: Nov. 30, 2026].
+
+[15] Etherscan, “Verifying Contracts,” *Etherscan Documentation*. [Online]. Available: https://docs.etherscan.io/tutorials/verifying-contracts. [Accessed: Nov. 30, 2026].
+
+> Đây là bản nháp làm việc của các chương và danh mục nguồn tham khảo. Khi ghép báo cáo cuối cùng, rà soát lại số thứ tự trích dẫn theo thứ tự xuất hiện chuẩn IEEE (các nguồn `[12]–[15]` được dẫn ở mục 2.7 trước `[10]–[11]` ở Chương 3) và chỉ giữ tài liệu thực sự được viện dẫn trong nội dung.
 
 Link docs báo cáo: 
 https://docs.google.com/document/d/1ZiR-6wNgx5q5ApIjt74AHa3Ulqd6l9hGVSFaepiGg1A/edit?usp=sharing
