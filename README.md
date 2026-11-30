@@ -23,10 +23,18 @@ Bài tập lớn môn **CSE465 – Chuỗi khối và Công nghệ sổ cái ph�
 
 ```
 timelock-dapp/
-├── contracts/          # Smart contract (TimeLock.sol)
-├── tests/              # Unit test cho plugin Solidity Unit Testing (TimeLock_test.sol)
-├── docs/               # Báo cáo, sơ đồ, ảnh chụp kết quả
-├── PHAN-CONG-NHIEM-VU.md
+├── contracts/
+│   └── TimeLock.sol                  # Smart contract
+├── tests/
+│   ├── TimeLock_test.sol             # 12 unit test (plugin Solidity Unit Testing)
+│   └── helpers/TimeLockActor.sol     # Contract phụ đóng vai người dùng khác khi test
+├── docs/
+│   ├── BAO-CAO.md                    # Báo cáo (bản Markdown)
+│   ├── ket-qua-thu-thu-cong-remix-vm.md  # Biên bản thử thủ công trên Remix VM
+│   ├── kich-ban-demo-sepolia.md      # Kịch bản demo 2 ví trên Sepolia
+│   ├── huong-dan-*.md                # Hướng dẫn thiết lập, tự test cho nhóm
+│   └── images/                       # Ảnh minh chứng (ngay-2, ngay-3, ngay-4)
+├── PHAN-CONG-NHIEM-VU.md             # Lịch trình và phân công
 └── README.md
 ```
 
@@ -71,6 +79,26 @@ Mỗi lần làm việc:
 - Địa chỉ contract trên Sepolia: `0xDD8d00369a335487FFbffA418d023Ee2F60ce872`
 - Link Etherscan: https://sepolia.etherscan.io/address/0xDD8d00369a335487FFbffA418d023Ee2F60ce872#code
 - Giao dịch deploy: https://sepolia.etherscan.io/tx/0xbb586f9cb37c1894a9c986fd2b4238383d03d6b633779ad3ab4f9f31734203b0
+
+## Kết quả kiểm thử và demo
+
+| Hạng mục | Kết quả | Chi tiết |
+|---|---|---|
+| Unit test (Solidity Unit Testing) | **12/12 đạt**, 0 lỗi | `tests/TimeLock_test.sol`, ảnh `docs/images/ngay-4/01-…`, `02-…` |
+| Thử thủ công trên Remix VM | **6/6 bước đạt** (rút sau hạn, rút lần hai, gia hạn sau hạn, `timeLeft`…) | [`docs/ket-qua-thu-thu-cong-remix-vm.md`](docs/ket-qua-thu-thu-cong-remix-vm.md) |
+| Demo 2 ví trên Sepolia (30/11/2026) | Đủ 4 bước: tạo khóa `id = 3` → rút trước hạn bị chặn (`TimeLock: still locked`) → `extendLock` → `withdraw` sau hạn thành công | [`docs/kich-ban-demo-sepolia.md`](docs/kich-ban-demo-sepolia.md), ảnh `docs/images/ngay-4/` |
+
+Chi phí gas đo trên Sepolia (biên dịch `0.8.24`, tắt tối ưu hóa):
+
+| Thao tác | Gas Used |
+|---|---|
+| Deploy `TimeLock` | 10,214,749 |
+| `createLock` | 1,019,378 |
+| `withdraw` | 149,177 |
+| `extendLock` | 34,784 |
+| `getLock`, `getLocksOf`, `timeLeft` (gọi ngoài chuỗi) | 0 |
+
+Báo cáo đầy đủ (phân tích, thiết kế, cài đặt, kiểm thử, triển khai): [`docs/BAO-CAO.md`](docs/BAO-CAO.md).
 
 ## Quy trình Git
 
